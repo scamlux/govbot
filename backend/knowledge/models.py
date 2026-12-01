@@ -24,6 +24,7 @@ class KnowledgeSource(models.Model):
     TXT = "txt"
     MD = "md"
     PASTE = "paste"
+    LEGAL = "legal"
     SOURCE_TYPES = [
         (URL, "Web link"),
         (PDF, "PDF document"),
@@ -31,6 +32,7 @@ class KnowledgeSource(models.Model):
         (TXT, "Text file"),
         (MD, "Markdown file"),
         (PASTE, "Pasted text"),
+        (LEGAL, "Legislation (lex.uz import)"),
     ]
 
     STATUS_PENDING = "pending"
@@ -64,6 +66,14 @@ class KnowledgeSource(models.Model):
     chunk_count = models.PositiveIntegerField(default=0)
     checksum = models.CharField(max_length=64, blank=True, help_text="sha256 of raw_text; skips re-embed when unchanged.")
     is_active = models.BooleanField(default=True, help_text="Inactive sources are excluded from retrieval.")
+    external_id = models.CharField(
+        max_length=64, blank=True, db_index=True,
+        help_text="Stable id of an imported document (e.g. 'lex:111189'); upsert key for imports.",
+    )
+    group_key = models.CharField(
+        max_length=64, blank=True,
+        help_text="Links language editions of one act, so the same article isn't cited twice.",
+    )
     last_indexed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -88,6 +98,9 @@ class KnowledgeChunk(models.Model):
         KnowledgeSource, related_name="chunks", on_delete=models.CASCADE
     )
     order = models.PositiveIntegerField(default=0)
+    heading = models.CharField(
+        max_length=255, blank=True, help_text="Article heading for legal sources ('Статья 12. …')."
+    )
     text = models.TextField()
     token_count = models.PositiveIntegerField(default=0)
     embedding = models.JSONField(default=list, help_text="Canonical embedding vector (list[float]).")

@@ -63,7 +63,7 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
         upload = attrs.get("upload")
         if source_type == KnowledgeSource.URL and not (attrs.get("url") or getattr(self.instance, "url", "")):
             raise ValidationError({"url": "A web link source needs a URL."})
-        if source_type == KnowledgeSource.PASTE and not (
+        if source_type in (KnowledgeSource.PASTE, KnowledgeSource.LEGAL) and not (
             attrs.get("raw_text") or getattr(self.instance, "raw_text", "")
         ):
             raise ValidationError({"raw_text": "Pasted text cannot be empty."})
