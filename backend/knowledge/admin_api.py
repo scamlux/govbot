@@ -104,6 +104,14 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        view = self.context.get("view")
+        if view is not None and getattr(view, "action", None) == "list":
+            # Legal imports carry whole codes (MBs) in raw_text — keep the list payload small.
+            data.pop("raw_text", None)
+        return data
+
     def update(self, instance, validated_data):
         upload = validated_data.pop("upload", None)
         content_changed = any(

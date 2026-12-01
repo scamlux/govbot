@@ -11,7 +11,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from chat.retrieval import EMBEDDING_MODEL, embed_texts
+from chat.retrieval import EMBEDDING_MODEL, embed_texts, embeddings_enabled
 
 from . import chunking, legal, parsers, vectorstore
 from .fetch import fetch_url
@@ -98,6 +98,11 @@ def index_source(source: KnowledgeSource) -> int:
 
         pieces = _pieces_for(source, text)
         vectors = _embed_pieces([piece.embed_input for piece in pieces])
+        if vectors is None and source.source_type == KnowledgeSource.LEGAL and embeddings_enabled():
+            # A bulk import must not mark a source indexed without vectors: the checksum
+            # would then make every re-run skip it. Fail it so the next run retries.
+            source.checksum = ""
+            raise RuntimeError("embedding failed; re-run the import to retry this document")
         keep_json = _keep_json_embedding(source)
 
         with transaction.atomic():
@@ -135,7 +140,7 @@ def index_source(source: KnowledgeSource) -> int:
         logger.exception("Indexing source %s failed", source.pk)
         source.status = KnowledgeSource.STATUS_FAILED
         source.error = str(exc)[:2000]
-        source.save(update_fields=["status", "error", "updated_at"])
+        source.save(update_fields=["status", "error", "checksum", "updated_at"])
         return 0
 
 

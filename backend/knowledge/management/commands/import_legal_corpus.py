@@ -12,8 +12,9 @@ import json
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import connection
 
-from knowledge import legal
+from knowledge import legal, vectorstore
 from knowledge.indexing import index_source
 from knowledge.models import KnowledgeSource
 
@@ -39,6 +40,10 @@ def read_records(path: str):
             if missing:
                 raise CommandError(f"line {line_no}: missing {', '.join(missing)}")
             yield record
+
+
+def _database_vendor() -> str:
+    return connection.vendor
 
 
 def upsert_source(record: dict) -> KnowledgeSource:
@@ -76,6 +81,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         kinds = {k.strip() for k in opts["kinds"].split(",") if k.strip()}
+        if opts["deactivate_missing"] and (kinds or opts["limit"]):
+            raise CommandError("--deactivate-missing needs the full file: drop --kinds/--limit")
+        if not opts["dry_run"] and _database_vendor() == "postgresql" and not vectorstore.pgvector_available():
+            # Without pgvector every chunk would keep a ~25 KB JSON vector — enough to push a
+            # small (e.g. 500 MB free-tier) database into read-only mode.
+            raise CommandError("pgvector (embedding_vec column) is unavailable; refusing a bulk legal import")
         records = [r for r in read_records(opts["path"]) if not kinds or r.get("kind") in kinds]
         if opts["limit"]:
             records = records[: opts["limit"]]

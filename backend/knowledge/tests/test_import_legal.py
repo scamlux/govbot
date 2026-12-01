@@ -2,7 +2,7 @@ import gzip
 import json
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 
 from knowledge import indexing
 from knowledge.models import KnowledgeChunk, KnowledgeSource
@@ -140,3 +140,37 @@ def test_admin_reindex_of_legal_source_keeps_article_chunks(tmp_path, fake_embed
 
     headings = list(src.chunks.order_by("order").values_list("heading", flat=True))
     assert headings == ["Статья 1. Предмет", "Статья 2. Задачи"]
+
+
+def test_embedding_failure_marks_legal_source_failed_and_retryable(tmp_path, monkeypatch):
+    monkeypatch.setattr(indexing, "embed_texts", lambda texts: None)
+    monkeypatch.setattr(indexing, "embeddings_enabled", lambda: True)
+    path = _write(tmp_path / "core.jsonl.gz", [_record("lex:100", "ru", RU_TEXT)])
+
+    call_command("import_legal_corpus", path)
+
+    src = KnowledgeSource.objects.get(external_id="lex:100")
+    assert src.status == KnowledgeSource.STATUS_FAILED
+    assert src.checksum == ""  # a re-run must retry it, not skip it as unchanged
+    assert src.chunks.count() == 0
+
+
+def test_deactivate_missing_refuses_partial_imports(tmp_path, fake_embed):
+    path = _write(tmp_path / "core.jsonl.gz", [_record("lex:100", "ru", RU_TEXT)])
+
+    with pytest.raises(CommandError):
+        call_command("import_legal_corpus", path, "--deactivate-missing", "--kinds", "code")
+    with pytest.raises(CommandError):
+        call_command("import_legal_corpus", path, "--deactivate-missing", "--limit", "1")
+
+
+def test_refuses_postgres_without_pgvector(tmp_path, fake_embed, monkeypatch):
+    from knowledge.management.commands import import_legal_corpus as cmd
+
+    monkeypatch.setattr(cmd, "_database_vendor", lambda: "postgresql")
+    monkeypatch.setattr(cmd.vectorstore, "pgvector_available", lambda: False)
+    path = _write(tmp_path / "core.jsonl.gz", [_record("lex:100", "ru", RU_TEXT)])
+
+    with pytest.raises(CommandError, match="pgvector"):
+        call_command("import_legal_corpus", path)
+    assert KnowledgeSource.objects.count() == 0
