@@ -5,8 +5,9 @@ Knowledge Base by `manage.py import_legal_corpus` (runs in the background on eve
 `entrypoint.sh`; unchanged documents are skipped, so only the first deploy embeds).
 
 - Constitution + Tax, Labour, Family, Civil (2 parts), Housing, Administrative Responsibility and
-  Land codes; 323 administrative regulations of public services; 94 topical laws. uz + ru,
-  435 documents → ~12.4k article-level chunks.
+  Land codes; 321 administrative regulations of public services; 50 laws on pensions, social aid,
+  citizenship, appeals, state duty, notaries, consumers, business, employment, migration. uz + ru,
+  390 documents → ~13.4k article-level chunks.
 - Source: lex.uz (National Database of Legislation), snapshot 2026-10/11, via the HF dataset
   `Alii2004/lexuz-legislation` (CC-BY-4.0 compilation) and `LawCodex/uz`. Texts of normative acts
   are not copyrighted (Law ZRU-42, art. 8); LexUz editorial commentary is stripped.

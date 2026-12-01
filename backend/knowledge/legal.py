@@ -16,10 +16,12 @@ DEFAULT_MAX_WORDS = 350
 DEFAULT_OVERLAP = 40
 MAX_HEADING_CHARS = 255
 MIN_ARTICLES = 2
+# Some acts put a whole article on its heading line; past this, only "N-modda." stays the heading.
+MAX_HEADING_WORDS = 30
 
 _ARTICLE_NO = r"\d+(?:[-–]\d+)*"
 ARTICLE_HEADING_RE = re.compile(
-    rf"^[ \t]*(?:Статья[ \t]+(?P<ru>{_ARTICLE_NO})\.|(?P<uz>{_ARTICLE_NO})-(?:modda|модда)\.)[^\n]*$",
+    rf"^[ \t]*(?P<label>Статья[ \t]+(?P<ru>{_ARTICLE_NO})\.|(?P<uz>{_ARTICLE_NO})-(?:modda|модда)\.)[^\n]*$",
     re.MULTILINE | re.IGNORECASE,
 )
 _ARTICLE_KEY_RE = re.compile(rf"(?:Статья\s+({_ARTICLE_NO})|({_ARTICLE_NO})-(?:modda|модда))", re.IGNORECASE)
@@ -61,7 +63,12 @@ def split_articles(text: str) -> list[tuple[str, str]] | None:
     for i, match in enumerate(matches):
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         heading = match.group(0).strip()
-        sections.append((heading, text[match.end():end].strip()))
+        body = text[match.end():end].strip()
+        if len(heading.split()) > MAX_HEADING_WORDS:
+            label = match.group("label").strip()
+            body = f"{heading[len(label):].strip()}\n{body}".strip()
+            heading = label
+        sections.append((heading, body))
     return sections
 
 

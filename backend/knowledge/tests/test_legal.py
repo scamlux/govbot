@@ -88,3 +88,14 @@ def test_build_chunks_falls_back_to_size_chunks_for_regulations():
     assert len(chunks) >= 3
     assert all(c.heading == "" for c in chunks)
     assert all(c.embed_input.startswith("Административный регламент\n") for c in chunks)
+
+
+def test_long_single_line_article_keeps_only_the_label_as_heading():
+    words = " ".join(f"soʻz{i}" for i in range(400))
+    text = f"1-modda. Qisqa\nMatn.\n3-modda. {words}\n4-modda. Oxirgi\nMatn."
+    chunks = [c for c in legal.build_chunks("Qonun", text, max_words=300, overlap=20)
+              if legal.article_key(c.heading) == "3"]
+
+    assert len(chunks) == 2
+    assert all(c.heading == "3-modda." for c in chunks)
+    assert all(len(c.text.split()) <= 300 + 1 for c in chunks)
