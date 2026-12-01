@@ -174,3 +174,27 @@ def test_refuses_postgres_without_pgvector(tmp_path, fake_embed, monkeypatch):
     with pytest.raises(CommandError, match="pgvector"):
         call_command("import_legal_corpus", path)
     assert KnowledgeSource.objects.count() == 0
+
+
+def test_unchanged_indexed_source_is_skipped_without_rewriting(tmp_path, fake_embed):
+    path = _write(tmp_path / "core.jsonl.gz", [_record("lex:100", "ru", RU_TEXT)])
+    call_command("import_legal_corpus", path)
+    before = KnowledgeSource.objects.get(external_id="lex:100").updated_at
+
+    call_command("import_legal_corpus", path)
+
+    assert KnowledgeSource.objects.get(external_id="lex:100").updated_at == before
+
+
+def test_failed_source_is_retried_on_next_run(tmp_path, fake_embed, monkeypatch):
+    path = _write(tmp_path / "core.jsonl.gz", [_record("lex:100", "ru", RU_TEXT)])
+    monkeypatch.setattr(indexing, "embed_texts", lambda texts: None)
+    monkeypatch.setattr(indexing, "embeddings_enabled", lambda: True)
+    call_command("import_legal_corpus", path)
+    monkeypatch.setattr(indexing, "embed_texts", fake_embed)
+
+    call_command("import_legal_corpus", path)
+
+    src = KnowledgeSource.objects.get(external_id="lex:100")
+    assert src.status == KnowledgeSource.STATUS_INDEXED
+    assert src.chunks.count() == 2

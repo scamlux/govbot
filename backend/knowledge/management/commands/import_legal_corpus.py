@@ -46,6 +46,16 @@ def _database_vendor() -> str:
     return connection.vendor
 
 
+def is_unchanged(source: KnowledgeSource | None, record: dict) -> bool:
+    """True when an active, indexed source already holds exactly this text (nothing to do)."""
+    return (
+        source is not None
+        and source.is_active
+        and source.status == KnowledgeSource.STATUS_INDEXED
+        and source.checksum == KnowledgeSource.compute_checksum(record["text"].strip())
+    )
+
+
 def upsert_source(record: dict) -> KnowledgeSource:
     language = record.get("language") if record.get("language") in LANGUAGES else "auto"
     fields = {
@@ -96,8 +106,17 @@ class Command(BaseCommand):
             self.stdout.write(f"dry run: {len(records)} documents, {chunks} chunks")
             return
 
-        stats = {"indexed": 0, "failed": 0, "chunks": 0}
+        stats = {"indexed": 0, "unchanged": 0, "failed": 0, "chunks": 0}
+        existing = {
+            s.external_id: s
+            for s in KnowledgeSource.objects.filter(
+                source_type=KnowledgeSource.LEGAL, external_id__in=[r["external_id"] for r in records]
+            ).defer("raw_text")
+        }
         for n, record in enumerate(records, start=1):
+            if is_unchanged(existing.get(record["external_id"]), record):
+                stats["unchanged"] += 1
+                continue
             source = upsert_source(record)
             stats["chunks"] += index_source(source)
             stats["failed" if source.status == KnowledgeSource.STATUS_FAILED else "indexed"] += 1
