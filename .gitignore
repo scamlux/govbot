@@ -44,3 +44,7 @@ Thumbs.db
 
 # local virtualenv symlink in worktrees
 backend/.venv
+
+# Claude Code / Serena: локальные сессии и worktree (здесь жил Expo-worktree на 4.8 ГБ)
+.claude/
+.serena/
