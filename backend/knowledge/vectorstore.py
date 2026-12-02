@@ -68,6 +68,25 @@ def _write_vec(chunk_id: int, embedding) -> None:
         )
 
 
+def write_vectors(pairs) -> None:
+    """Write ``[(chunk_id, vector)]`` straight into the pgvector column (no JSON mirror).
+
+    Used for bulk legal imports, which keep vectors only in pgvector. No-op when unavailable.
+    """
+    if not pairs or not pgvector_available():
+        return
+    rows = [(_to_literal(vec), cid) for cid, vec in pairs if vec and len(vec) == VECTOR_DIM]
+    if len(rows) != len(pairs):
+        logger.warning("Skipped %s vectors that are empty or not %sd", len(pairs) - len(rows), VECTOR_DIM)
+    chunk_table, _ = _table_names()
+    with connection.cursor() as cur:
+        # psycopg 3 pipelines executemany, so a remote DB costs one round trip per batch, not per row.
+        cur.executemany(
+            f"UPDATE {chunk_table} SET embedding_vec = %s::vector WHERE id = %s",  # noqa: S608
+            rows,
+        )
+
+
 def sync_chunk_vector(chunk) -> None:
     """Mirror one chunk's JSON embedding into the pgvector column (no-op when unavailable)."""
     if not pgvector_available():

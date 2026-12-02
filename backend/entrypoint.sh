@@ -31,4 +31,13 @@ python manage.py ensure_admin || true
 echo "Collecting static files…"
 python manage.py collectstatic --noinput || true
 
+# Legislation corpus → Knowledge Base, in the background so the web server starts at once.
+# Unchanged documents are skipped, so only the first deploy (or a new corpus file) embeds.
+LEGAL_CORPUS=knowledge/data/govbot_core.jsonl.gz
+if [ "${KB_LEGAL_AUTOIMPORT:-1}" = "1" ] && [ -f "$LEGAL_CORPUS" ]; then
+  echo "Importing legislation corpus in the background…"
+  (nice python manage.py import_legal_corpus "$LEGAL_CORPUS" \
+    || echo "Legislation import failed; it retries on the next deploy.") &
+fi
+
 exec "$@"

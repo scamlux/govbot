@@ -69,3 +69,41 @@ def test_vector_merge_respects_min_score(monkeypatch, scenario):
     assert "https://soliq.uz/x" in urls   # close KB doc kept
     assert "https://x.uz/2" not in urls   # orthogonal KB doc dropped by MIN_SCORE
     assert any(r["origin"] == "scenario" for r in results)
+
+
+def _legal_source(external_id, language, heading, embedding, *, group="lex:100", title="Трудовой кодекс"):
+    src = KnowledgeSource.objects.create(
+        source_type=KnowledgeSource.LEGAL, title=title, url=f"https://lex.uz/docs/{external_id}",
+        raw_text=heading, language=language, external_id=f"lex:{external_id}", group_key=group,
+        status=KnowledgeSource.STATUS_INDEXED,
+    )
+    KnowledgeChunk.objects.create(
+        source=src, order=0, heading=heading, text=f"{heading}\nтекст", embedding=embedding,
+    )
+    return src
+
+
+def test_legal_articles_of_one_code_are_not_collapsed(monkeypatch):
+    src = _legal_source("100", "ru", "Статья 1. Предмет", [1.0, 0.0])
+    KnowledgeChunk.objects.create(
+        source=src, order=1, heading="Статья 2. Задачи", text="Статья 2. Задачи\nтекст", embedding=[0.95, 0.05],
+    )
+    monkeypatch.setattr(retrieval, "embeddings_enabled", lambda: True)
+    monkeypatch.setattr(retrieval, "embed_text", lambda text: [1.0, 0.0])
+
+    results = retrieval.retrieve("трудовой", "ru", k=5)
+
+    titles = [r["title"] for r in results]
+    assert titles == ["Трудовой кодекс — Статья 1. Предмет", "Трудовой кодекс — Статья 2. Задачи"]
+    assert all(r["source_url"] == "https://lex.uz/docs/100" for r in results)
+
+
+def test_same_article_in_two_languages_is_deduplicated(monkeypatch):
+    _legal_source("100", "ru", "Статья 131. Отпуск", [1.0, 0.0])
+    _legal_source("200", "uz", "131-modda. Taʼtil", [0.9, 0.1], title="Mehnat kodeksi")
+    monkeypatch.setattr(retrieval, "embeddings_enabled", lambda: True)
+    monkeypatch.setattr(retrieval, "embed_text", lambda text: [1.0, 0.0])
+
+    results = retrieval.retrieve("отпуск", "ru", k=5)
+
+    assert [r["title"] for r in results] == ["Трудовой кодекс — Статья 131. Отпуск"]

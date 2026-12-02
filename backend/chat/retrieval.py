@@ -31,6 +31,8 @@ logger = logging.getLogger(__name__)
 # module constants at import.
 EMBEDDING_MODEL = getattr(settings, "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
 _DEFAULT_TOP_K = 3
+# KB candidates fetched per requested snippet, so cross-language duplicates can be dropped.
+_KB_OVERFETCH = 3
 # cosine floor: below this a scenario / chunk is treated as irrelevant.
 _DEFAULT_MIN_SCORE = 0.28
 _WORD_RE = re.compile(r"\w+", re.UNICODE)
@@ -201,7 +203,8 @@ def _vector_kb(query_vec, k):
 
     min_score = _min_score()
     if vectorstore.pgvector_available():
-        pairs = vectorstore.ann_search(query_vec, k)
+        # Over-fetch: the uz and ru editions of one article dedupe to a single snippet later.
+        pairs = vectorstore.ann_search(query_vec, k * _KB_OVERFETCH)
         keep = [(cid, sim) for cid, sim in pairs if sim >= min_score]
         chunks = {
             c.id: c
@@ -222,7 +225,7 @@ def _vector_kb(query_vec, k):
         if score >= min_score:
             scored.append((chunk, score))
     scored.sort(key=lambda pair: pair[1], reverse=True)
-    return scored[:k]
+    return scored[: k * _KB_OVERFETCH]
 
 
 def _keyword_kb(query, k):
@@ -233,12 +236,13 @@ def _keyword_kb(query, k):
     if not q_tokens:
         return []
     scored = []
-    for chunk in KnowledgeChunk.objects.filter(source__is_active=True).select_related("source"):
+    rows = KnowledgeChunk.objects.filter(source__is_active=True).select_related("source")
+    for chunk in rows.iterator(chunk_size=500):  # legal imports make this table large
         overlap = len(q_tokens & _tokens(chunk.text))
         if overlap:
             scored.append((chunk, float(overlap)))
     scored.sort(key=lambda pair: pair[1], reverse=True)
-    return scored[:k]
+    return scored[: k * _KB_OVERFETCH]
 
 
 # ---------------------------------------------------------------------------
@@ -251,17 +255,31 @@ def _dedup_keys(origin: str, obj) -> set:
     chunks of one source). Both also contribute their ``source_url`` when present, so a
     scenario and a KB source pointing at the *same* url deduplicate against each other too.
     A blank url is never a key (distinct url-less sources must not collapse together).
+
+    Legislation chunks are keyed per *article* instead (many articles of one code are all
+    relevant), shared across the uz/ru editions via the source's ``group_key``.
     """
     if origin == "scenario":
         keys = {("scenario", obj.slug)}
         if obj.source_url:
             keys.add(("url", obj.source_url))
         return keys
+    from knowledge import legal
+    from knowledge.models import KnowledgeSource
+
     source = obj.source
+    if source.source_type == KnowledgeSource.LEGAL:
+        article = legal.article_key(obj.heading) or f"#{obj.order}"
+        return {("legal", source.group_key or source.id, article)}
     keys = {("kb", source.id)}
     if source.url:
         keys.add(("url", source.url))
     return keys
+
+
+def _kb_title(source, chunk) -> str:
+    base = source.title or source.url or "Knowledge base"
+    return f"{base} — {chunk.heading}" if chunk.heading else base
 
 
 def retrieve(query: str, language: str, k: int | None = None) -> list[dict]:
@@ -328,7 +346,7 @@ def retrieve(query: str, language: str, k: int | None = None) -> list[dict]:
                 {
                     "origin": "kb",
                     "slug": None,
-                    "title": source.title or source.url or "Knowledge base",
+                    "title": _kb_title(source, obj),
                     "text": obj.text,
                     "source_url": source.url,
                     "score": round(float(score), 4),

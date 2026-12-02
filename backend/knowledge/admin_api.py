@@ -63,7 +63,7 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
         upload = attrs.get("upload")
         if source_type == KnowledgeSource.URL and not (attrs.get("url") or getattr(self.instance, "url", "")):
             raise ValidationError({"url": "A web link source needs a URL."})
-        if source_type == KnowledgeSource.PASTE and not (
+        if source_type in (KnowledgeSource.PASTE, KnowledgeSource.LEGAL) and not (
             attrs.get("raw_text") or getattr(self.instance, "raw_text", "")
         ):
             raise ValidationError({"raw_text": "Pasted text cannot be empty."})
@@ -103,6 +103,14 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
             self._apply_upload(instance, upload)
         instance.save()
         return instance
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        view = self.context.get("view")
+        if view is not None and getattr(view, "action", None) == "list":
+            # Legal imports carry whole codes (MBs) in raw_text — keep the list payload small.
+            data.pop("raw_text", None)
+        return data
 
     def update(self, instance, validated_data):
         upload = validated_data.pop("upload", None)

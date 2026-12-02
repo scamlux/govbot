@@ -304,3 +304,17 @@ def test_admin_delete_conversation(admin_client):
     conv = _seed_conversation()
     assert admin_client.delete(f"/api/admin/conversations/{conv.id}/").status_code == 204
     assert not Conversation.objects.filter(id=conv.id).exists()
+
+
+def test_kb_source_list_omits_raw_text_but_detail_keeps_it(admin_client):
+    from knowledge.models import KnowledgeSource
+
+    src = KnowledgeSource.objects.create(
+        source_type=KnowledgeSource.LEGAL, title="Налоговый кодекс", raw_text="Статья 1. " * 1000,
+    )
+
+    listing = admin_client.get("/api/admin/kb/sources/").json()
+    rows = listing["results"] if isinstance(listing, dict) else listing
+    assert rows and "raw_text" not in rows[0]
+    detail = admin_client.get(f"/api/admin/kb/sources/{src.id}/").json()
+    assert detail["raw_text"].startswith("Статья 1.")

@@ -11,9 +11,9 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from chat.retrieval import EMBEDDING_MODEL, embed_texts
+from chat.retrieval import EMBEDDING_MODEL, embed_texts, embeddings_enabled
 
-from . import chunking, parsers, vectorstore
+from . import chunking, legal, parsers, vectorstore
 from .fetch import fetch_url
 from .models import KnowledgeChunk, KnowledgeSource
 
@@ -57,6 +57,26 @@ def _embed_pieces(pieces: list[str]):
     return out
 
 
+def _pieces_for(source: KnowledgeSource, text: str) -> list[legal.LegalChunk]:
+    """Chunk a source: article-aware for legislation, size-based for everything else."""
+    if source.source_type == KnowledgeSource.LEGAL:
+        return legal.build_chunks(
+            source.title,
+            text,
+            _tunable("KB_LEGAL_CHUNK_WORDS", legal.DEFAULT_MAX_WORDS),
+            _tunable("KB_LEGAL_CHUNK_OVERLAP", legal.DEFAULT_OVERLAP),
+        )
+    pieces = chunking.chunk_text(
+        text, _tunable("KB_CHUNK_TOKENS", 800), _tunable("KB_CHUNK_OVERLAP", 100)
+    )
+    return [legal.LegalChunk(heading="", text=piece, embed_input=piece) for piece in pieces]
+
+
+def _keep_json_embedding(source: KnowledgeSource) -> bool:
+    """Legal sources are bulk imports: on pgvector, skip the ~25 KB/chunk JSON copy of the vector."""
+    return source.source_type != KnowledgeSource.LEGAL or not vectorstore.pgvector_available()
+
+
 def index_source(source: KnowledgeSource) -> int:
     """(Re)build chunks for one source. Returns the chunk count (0 on failure)."""
     source.status = KnowledgeSource.STATUS_INDEXING
@@ -76,10 +96,14 @@ def index_source(source: KnowledgeSource) -> int:
             )
             return source.chunk_count
 
-        pieces = chunking.chunk_text(
-            text, _tunable("KB_CHUNK_TOKENS", 800), _tunable("KB_CHUNK_OVERLAP", 100)
-        )
-        vectors = _embed_pieces(pieces)
+        pieces = _pieces_for(source, text)
+        vectors = _embed_pieces([piece.embed_input for piece in pieces])
+        if vectors is None and source.source_type == KnowledgeSource.LEGAL and embeddings_enabled():
+            # A bulk import must not mark a source indexed without vectors: the checksum
+            # would then make every re-run skip it. Fail it so the next run retries.
+            source.checksum = ""
+            raise RuntimeError("embedding failed; re-run the import to retry this document")
+        keep_json = _keep_json_embedding(source)
 
         with transaction.atomic():
             source.chunks.all().delete()
@@ -87,9 +111,10 @@ def index_source(source: KnowledgeSource) -> int:
                 KnowledgeChunk(
                     source=source,
                     order=i,
-                    text=piece,
-                    token_count=len(piece.split()),
-                    embedding=vectors[i] if vectors else [],
+                    heading=piece.heading,
+                    text=piece.text,
+                    token_count=len(piece.text.split()),
+                    embedding=vectors[i] if vectors and keep_json else [],
                     model=EMBEDDING_MODEL if vectors else "",
                 )
                 for i, piece in enumerate(pieces)
@@ -106,13 +131,16 @@ def index_source(source: KnowledgeSource) -> int:
                     "last_indexed_at", "raw_text", "updated_at",
                 ]
             )
-        vectorstore.sync_source_vectors(source)
+        if keep_json:
+            vectorstore.sync_source_vectors(source)
+        elif vectors:
+            vectorstore.write_vectors([(obj.pk, vectors[i]) for i, obj in enumerate(objs)])
         return len(objs)
     except Exception as exc:  # noqa: BLE001 — indexing must never crash the tick/command
         logger.exception("Indexing source %s failed", source.pk)
         source.status = KnowledgeSource.STATUS_FAILED
         source.error = str(exc)[:2000]
-        source.save(update_fields=["status", "error", "updated_at"])
+        source.save(update_fields=["status", "error", "checksum", "updated_at"])
         return 0
 
 
