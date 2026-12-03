@@ -227,3 +227,28 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
 .app-card-details ol li + li { margin-top: 4px; }
 .app-card-sha { margin-top: 10px !important; }
 .app-card-sha code { display: block; margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: var(--ds-bg); font-size: 0.78rem; word-break: break-all; }
+
+/* ---- /how: steps, answer stages, principles, roadmap ---- */
+.lp-how .lp-page-hero { gap: 14px; }
+.lp-how .lp-page-hero .ds-lead { margin: 0 auto; text-align: center; }
+.how-grid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.how-grid > li { display: flex; min-width: 0; max-width: none; }
+.how-grid--3 { max-width: 1000px; margin-inline: auto; }
+.how-card { width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 24px; }
+.how-card--step { gap: 14px; }
+.how-card--soft { background: var(--ds-accent-soft); border-color: transparent; }
+.how-card-title { margin: 0; font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.01em; }
+.how-card p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ds-muted); }
+.how-step-label, .how-step-n { font-size: 0.875rem; font-weight: 700; color: var(--ds-accent-hover); }
+.how-card-icon { display: inline-flex; color: var(--ds-accent); }
+.how-badge { align-self: flex-start; min-height: 28px; padding: 0 10px; font-size: 0.75rem; font-weight: 700; }
+.how-badge.is-on { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-accent-ink); }
+.how-card.is-live { box-shadow: 0 0 0 2px var(--ds-accent); }
+.lp-how .lp-closing { padding-top: 24px; }
+.how-cta { min-width: 220px; }
+/* Two footer columns since the legal column folded into the page links. */
+.footer-cols--2 { grid-template-columns: repeat(2, minmax(0, 260px)); }
+.footer-col .help-links { flex-direction: column; align-items: center; gap: 0; }
+.footer-col .help-links a { display: flex; align-items: center; justify-content: center; min-height: var(--ds-target); font-size: 0.95rem; font-weight: 400; color: var(--ds-muted); text-decoration: none; }
+.footer-col .help-links a:hover { color: var(--ds-accent-hover); text-decoration: underline; }
+@media (max-width: 719px) { .footer-cols--2 { grid-template-columns: 1fr; } }

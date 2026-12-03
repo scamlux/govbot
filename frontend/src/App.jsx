@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import Tricolor from "./components/Tricolor";
@@ -26,8 +26,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const ScenarioCatalog = lazy(() => import("./pages/ScenarioCatalog"));
 const ScenarioDetail = lazy(() => import("./pages/ScenarioDetail"));
 const Admin = lazy(() => import("./pages/Admin"));
-const About = lazy(() => import("./pages/About"));
-const Guide = lazy(() => import("./pages/Guide"));
+const How = lazy(() => import("./pages/How"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Embed = lazy(() => import("./pages/Embed"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -99,8 +98,10 @@ export default function App() {
           <Route path="/chat" element={<ChatRoute />} />
           <Route path="/scenarios" element={<ScenarioCatalog />} />
           <Route path="/scenarios/:slug" element={<ScenarioDetail />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/guide" element={<Guide />} />
+          <Route path="/how" element={<How />} />
+          {/* Old URLs stay valid: About and Guide merged into /how (2026-12 redesign). */}
+          <Route path="/about" element={<Navigate to="/how" replace />} />
+          <Route path="/guide" element={<Navigate to="/how" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route
             path="/profile"

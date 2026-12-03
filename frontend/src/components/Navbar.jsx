@@ -24,8 +24,7 @@ export default function Navbar({ onOpenSearch }) {
   const links = [
     { to: "/scenarios", label: t("nav.scenarios") },
     { to: "/chat", label: t("nav.chat") },
-    { to: "/about", label: t("nav.about") },
-    { to: "/guide", label: t("nav.guide") },
+    { to: "/how", label: t("nav.how") },
   ];
   if (isAdmin) links.push({ to: "/admin", label: t("nav.admin") });
 

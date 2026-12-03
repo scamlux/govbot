@@ -13,8 +13,7 @@
     "profile": "Profil",
     "search": "Qidiruv",
     "searchHint": "Mavzularni qidirish (Ctrl+K)",
-    "about": "Loyiha haqida",
-    "guide": "Yo'riqnoma"
+    "how": "Bu qanday ishlaydi"
   },
   "admin": {
     "title": "Administrator paneli",
@@ -301,13 +300,11 @@
     "source": "Raqamlar my.gov.uz/ru/for-foreigners sahifasidan"
   },
   "footer": {
-    "about": "GovBot O'zbekistondagi davlat xizmatlarini oddiy tilda tushuntiradi. Bu davlat xizmati emas.",
     "privacy": "Maxfiylik",
-    "catalog": "Katalog",
     "help": "Yordam",
-    "aboutTitle": "Xizmat haqida",
     "navTitle": "Sahifalar",
-    "android": "Android-ilova"
+    "android": "Android-ilova",
+    "legal": "GovBot — davlat xizmati emas. Ma'lumot tanishish uchun; qarorni vakolatli organ qabul qiladi. © 2026"
   },
   "app": {
     "title": "GovBot Android uchun",
@@ -342,10 +339,7 @@
     "sourceMy": "Interaktiv davlat xizmatlarining yagona portali",
     "sourceGov": "Hukumat portali",
     "sourceLex": "Qonunchilik milliy bazasi",
-    "sourceVisit": "Saytga o'tish",
-    "legal": "© 2026 GovBot. Ma'lumotlar tanishish uchun; rasmiy qarorlar uchun vakolatli idoraga murojaat qiling.",
-    "terms": "Foydalanish shartlari",
-    "legalNav": "Huquqiy havolalar"
+    "sourceVisit": "Saytga o'tish"
   },
   "roles": {
     "citizen": "O'zbekiston fuqarosi",
@@ -395,8 +389,6 @@
     "docNotFound": "Sahifa topilmadi — GovBot",
     "docEmbed": "GovBot",
     "dangerTitle": "Xavfli hudud",
-    "docAbout": "Loyiha haqida — GovBot",
-    "docGuide": "Yo'riqnoma — GovBot",
     "serverWaking": "Server uyg'onmoqda — taxminan 30 soniya",
     "groupToday": "Bugun",
     "groupWeek": "Shu hafta",
@@ -404,7 +396,8 @@
     "copyLink": "Havolani nusxalash",
     "linkCopied": "Havola nusxalandi",
     "metaVerifiedShort": "tekshirilgan {{date}}",
-    "metaUpdatedShort": "yangilangan {{date}}"
+    "metaUpdatedShort": "yangilangan {{date}}",
+    "docHow": "Bu qanday ishlaydi — GovBot"
   },
   "palette": {
     "title": "Qidiruv",
@@ -425,33 +418,9 @@
       "noSignup": "Ro'yxatdan o'tmasdan"
     },
     "about": {
-      "eyebrow": "Loyiha haqida",
-      "h1": "Davlat bilan muloqot — oddiy, tushunarli, hamma uchun.",
-      "lead": "GovBot — fuqarolar, rezidentlar va mehmonlarga davlat xizmatlari bo'yicha aniq yo'l ko'rsatadigan sun'iy intellekt yordamchisi.",
-      "problemTitle": "Muammo",
-      "problemHead": "Kerakli ma'lumot bor. Lekin topish qiyin.",
-      "p1Title": "Ma'lumot tarqoq",
-      "p1Text": "Qoidalar o'nlab saytlar va hujjatlarda — qaysi biri kerakligini bilish oson emas.",
-      "p2Title": "Til murakkab",
-      "p2Text": "Rasmiy matnlar huquqiy atamalarga to'la — oddiy savolga oddiy javob yo'q.",
-      "p3Title": "Hamma uchun emas",
-      "p3Text": "Keksalar, chet elliklar va internetdan kam foydalanadiganlar chetda qoladi.",
-      "solutionTitle": "Yechim",
-      "solutionHead": "Bitta joy. Bitta savol. Aniq yo'l.",
-      "chatTitle": "AI suhbat",
-      "chatText": "Savolni o'z so'zlaringiz bilan bering — javob rasmiy manbaga tayanadi.",
-      "sampleQ": "YaTT ochish uchun nima kerak?",
-      "sampleA": "Pasport va ID orqali onlayn ro'yxatdan o'tasiz. Qadamlar va manba quyida.",
-      "catalogTitle": "Tayyor yo'riqnomalar katalogi",
-      "catalogText": "Eng ko'p so'raladigan mavzular — qadam-baqadam, uch tilda.",
-      "checklistTitle": "Hujjatlar ro'yxati va eslatmalar",
-      "checklistText": "Nima tayyor, nima qolganini belgilang — muddatni kalendarga qo'shing.",
       "pipelineTitle": "Javob qanday tug'iladi",
-      "pipelineLead": "Har bir javob besh bosqichdan o'tadi. Taxmin emas — manba.",
       "s1": "Savol",
       "s1Text": "Yozma yoki ovozli, istalgan tilda",
-      "s2": "Himoya",
-      "s2Text": "Pasport, JSHSHIR, telefon yashiriladi",
       "s3": "Qidiruv",
       "s3Text": "Rasmiy katalog va manbalardan",
       "s4": "Tushuntirish",
@@ -460,7 +429,7 @@
       "s5Text": "Havola, hujjatlar ro'yxati, kalendar eslatmasi",
       "principlesTitle": "To'rt tamoyil",
       "pr1": "Rasmiy manbalar",
-      "pr1Text": "my.gov.uz, gov.uz, lex.uz — har javobda havola.",
+      "pr1Text": "Rasmiy manbaga havola — topilganda",
       "pr2": "Maxfiylik",
       "pr2Text": "Shaxsiy raqamlar yashiriladi. Mehmon rejimida hech narsa saqlanmaydi.",
       "pr3": "Halollik",
@@ -475,19 +444,13 @@
       "r1": "1 · Veb",
       "r1Text": "AI suhbat, katalog, 3 til, hujjatlar ro'yxati.",
       "r2": "2 · Mobil ilova",
-      "r2Text": "iOS va Android, push eslatmalar, ovoz, oflayn katalog.",
+      "r2Text": "Android-ilova — tayyor, pastda yuklab oling. iOS — keyingi qadam.",
       "r3": "3 · Integratsiyalar",
-      "r3Text": "OneID orqali kirish, Telegram bot, davlat portallari bilan ulanish.",
+      "r3Text": "OneID orqali kirish; Telegram-bot — so'rov bo'yicha.",
       "r4": "4 · Hududlar",
-      "r4Text": "Yaqin xizmat markazi, navbat va mahalliy qoidalar.",
-      "ctaTitle": "Ko'rib chiqing, qanday ishlaydi.",
-      "ctaLead": "Olti qadamlik vizual yo'riqnoma — bir daqiqada.",
-      "ctaGuide": "Yo'riqnomani ochish"
+      "r4Text": "Yaqin xizmat markazi, navbat va mahalliy qoidalar."
     },
     "guide": {
-      "h1": "GovBot'dan foydalanish — olti qadamda.",
-      "lead": "Telefon yoki kompyuterdan, istalgan tilda.",
-      "leadFree": " Birinchi uch savol — ro'yxatsiz.",
       "stepN": "{{n}}-qadam",
       "g1": "Savolingizni yozing yoki ayting",
       "g1Text": "Oddiy so'zlar bilan. Mikrofon tugmasi — ovozli savol uchun.",
@@ -495,12 +458,6 @@
       "g2Text": "Javob ostidagi chiplar — rasmiy saytga yoki katalogga havola.",
       "g3": "Hujjatlarni belgilang",
       "g3Text": "Tayyorlarini belgilab boring — chiziq nechta qolganini ko'rsatadi.",
-      "g4": "Eslatma qo'ying",
-      "g4Text": "Muddatni o'tkazib yubormang — sanani tanlang, eslatma kalendaringizga qo'shiladi.",
-      "g5": "O'zingizga moslang",
-      "g5Text": "Til, katta shrift, oddiy til rejimi va ovozli tinglash — bir joyda.",
-      "g6": "Saqlash uchun kiring",
-      "g6Text": "Elektron pochta va parol — yarim daqiqa. Suhbatlaringiz hisobingizda saqlanadi.",
       "phHello": "Assalomu alaykum!",
       "phInput": "Pasportni qanday...",
       "phStep1": "1. Ariza bering",
@@ -510,15 +467,11 @@
       "phDocs": "Hujjatlar",
       "phDoc1": "Pasport",
       "phDoc2": "ID-karta",
-      "phDoc3": "Boj to'lovi",
-      "phRemind": "GovBot · eslatma",
-      "phRemindText": "Pasport muddati 30 kunda tugaydi",
-      "phCalendar": "Kalendarga qo'shish",
-      "phBigFont": "Katta shrift",
-      "phPlain": "Oddiy til",
-      "phSave": "Suhbatni saqlang",
-      "phEmail": "Pochta bilan kirish",
-      "ready": "Tayyormisiz? Birinchi savolni bering."
+      "phDoc3": "Boj to'lovi"
+    },
+    "how": {
+      "h1": "Bu qanday ishlaydi",
+      "lead": "Savol bering — GovBot qadamlarni va rasmiy manbani ko'rsatadi: telefon yoki kompyuterdan, uch tilda."
     }
   },
   "reading": {
@@ -528,5 +481,22 @@
   },
   "cta": {
     "ask": "So'rash"
+  },
+  "privacy": {
+    "title": "Maxfiylik",
+    "draft": "Loyiha — yuridik tekshiruvni kutmoqda",
+    "whatTitle": "GovBot nima",
+    "whatText": "GovBot — O'zbekistondagi davlat xizmatlarini oddiy tilda tushuntiradigan sun'iy intellekt yordamchisi. Bu davlat xizmati emas: javoblar tanishish uchun, qarorni vakolatli organ qabul qiladi.",
+    "storeTitle": "Nimani saqlaymiz",
+    "storeAccount": "Hisobingiz: elektron pochta, ism, til va parolning xeshi (parolning o'zi saqlanmaydi).",
+    "storeChats": "Yordamchi bilan suhbatlaringiz — keyin qayta ochishingiz uchun.",
+    "storeRatings": "Javoblarga bergan baholaringiz va ixtiyoriy izohlar — javoblarni yaxshilash uchun.",
+    "storeGuest": "Mehmon rejimida hech narsa saqlanmaydi: suhbat faqat brauzeringizda qoladi.",
+    "leaveTitle": "Serverdan nima chiqib ketadi",
+    "leaveText": "Javob tayyorlash uchun savolingiz va suhbatning oxirgi 10 xabari OpenAI'ga yuboriladi. Yuborishdan oldin GovBot pasport, JSHSHIR, karta va telefon raqamlarini hamda elektron pochtani yashiradi. Shunday bo'lsa ham, ularni yozmaslikni so'raymiz.",
+    "choicesTitle": "Sizning tanlovingiz",
+    "choicesExport": "Siz haqingizda saqlangan hamma narsani yuklab oling yoki hisobni barcha suhbatlar bilan o'chiring — <0>profilda</0>.",
+    "choicesLogout": "Tizimdan chiqsangiz, serverdagi seansingiz bekor qilinadi.",
+    "choicesRetention": "Eski suhbatlarni avtomatik o'chirish muddatini xizmat operatori belgilaydi."
   }
 }

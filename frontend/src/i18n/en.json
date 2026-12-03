@@ -13,8 +13,7 @@
     "profile": "Profile",
     "search": "Search",
     "searchHint": "Search topics (Ctrl+K)",
-    "about": "About",
-    "guide": "Guide"
+    "how": "How it works"
   },
   "admin": {
     "title": "Admin Dashboard",
@@ -301,13 +300,11 @@
     "source": "Numbers from my.gov.uz/ru/for-foreigners"
   },
   "footer": {
-    "about": "GovBot gives plain-language guidance on public services in Uzbekistan. It is not a government service.",
     "privacy": "Privacy",
-    "catalog": "Catalog",
     "help": "Help",
-    "aboutTitle": "About",
     "navTitle": "Navigation",
-    "android": "Android app"
+    "android": "Android app",
+    "legal": "GovBot is not a government service. Information only; decisions are made by the competent authority. © 2026"
   },
   "app": {
     "title": "GovBot for Android",
@@ -342,10 +339,7 @@
     "sourceMy": "Unified portal of interactive public services",
     "sourceGov": "Government portal",
     "sourceLex": "National legislation database",
-    "sourceVisit": "Visit site",
-    "legal": "© 2026 GovBot. For information purposes only; contact the competent authority for official decisions.",
-    "terms": "Terms of use",
-    "legalNav": "Legal links"
+    "sourceVisit": "Visit site"
   },
   "roles": {
     "citizen": "Citizen of Uzbekistan",
@@ -395,8 +389,6 @@
     "docNotFound": "Page not found — GovBot",
     "docEmbed": "GovBot",
     "dangerTitle": "Danger zone",
-    "docAbout": "About — GovBot",
-    "docGuide": "Guide — GovBot",
     "serverWaking": "Server is waking up — about 30 seconds",
     "groupToday": "Today",
     "groupWeek": "This week",
@@ -404,7 +396,8 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "metaVerifiedShort": "verified {{date}}",
-    "metaUpdatedShort": "updated {{date}}"
+    "metaUpdatedShort": "updated {{date}}",
+    "docHow": "How it works — GovBot"
   },
   "palette": {
     "title": "Search",
@@ -425,33 +418,9 @@
       "noSignup": "No sign-up needed"
     },
     "about": {
-      "eyebrow": "About the project",
-      "h1": "Talking to government — simple, clear, for everyone.",
-      "lead": "GovBot is an AI assistant that shows citizens, residents and visitors a clear path through public services.",
-      "problemTitle": "The problem",
-      "problemHead": "The information exists. It is just hard to find.",
-      "p1Title": "Scattered information",
-      "p1Text": "Rules live across dozens of sites and documents — it is hard to know which one you need.",
-      "p2Title": "Complicated language",
-      "p2Text": "Official texts are full of legal terms — a simple question gets no simple answer.",
-      "p3Title": "Not for everyone",
-      "p3Text": "Older people, foreigners and rare internet users are left behind.",
-      "solutionTitle": "The solution",
-      "solutionHead": "One place. One question. A clear path.",
-      "chatTitle": "AI chat",
-      "chatText": "Ask in your own words — the answer is grounded in an official source.",
-      "sampleQ": "What do I need to open a sole proprietorship?",
-      "sampleA": "You register online with your passport and ID. Steps and source are below.",
-      "catalogTitle": "Catalog of ready guides",
-      "catalogText": "The most asked topics — step by step, in three languages.",
-      "checklistTitle": "Document lists and reminders",
-      "checklistText": "Tick what is ready and what is left — add the deadline to your calendar.",
       "pipelineTitle": "How an answer is made",
-      "pipelineLead": "Every answer goes through five stages. Not a guess — a source.",
       "s1": "Question",
       "s1Text": "Typed or spoken, in any language",
-      "s2": "Protection",
-      "s2Text": "Passport, PINFL and phone numbers are masked",
       "s3": "Search",
       "s3Text": "Across the official catalog and sources",
       "s4": "Explanation",
@@ -460,7 +429,7 @@
       "s5Text": "A link, a document list, a calendar reminder",
       "principlesTitle": "Four principles",
       "pr1": "Official sources",
-      "pr1Text": "my.gov.uz, gov.uz, lex.uz — a link in every answer.",
+      "pr1Text": "A link to the official source whenever one is found",
       "pr2": "Privacy",
       "pr2Text": "Personal numbers are masked. Guest mode stores nothing.",
       "pr3": "Honesty",
@@ -475,19 +444,13 @@
       "r1": "1 · Web",
       "r1Text": "AI chat, catalog, 3 languages, document lists.",
       "r2": "2 · Mobile app",
-      "r2Text": "iOS and Android, push reminders, voice, offline catalog.",
+      "r2Text": "Android app — ready, download below. iOS is next.",
       "r3": "3 · Integrations",
-      "r3Text": "Sign-in with OneID, a Telegram bot, links with government portals.",
+      "r3Text": "Sign-in with OneID; a Telegram bot on request.",
       "r4": "4 · Regions",
-      "r4Text": "Nearest service centre, queues and local rules.",
-      "ctaTitle": "See how it works.",
-      "ctaLead": "A six-step visual guide — in one minute.",
-      "ctaGuide": "Open the guide"
+      "r4Text": "Nearest service centre, queues and local rules."
     },
     "guide": {
-      "h1": "Using GovBot — in six steps.",
-      "lead": "From a phone or a computer, in any language.",
-      "leadFree": " The first three questions need no sign-up.",
       "stepN": "Step {{n}}",
       "g1": "Type or say your question",
       "g1Text": "In simple words. The microphone button is for a spoken question.",
@@ -495,12 +458,6 @@
       "g2Text": "The chips under an answer link to the official site or the catalog.",
       "g3": "Tick off your documents",
       "g3Text": "Tick the ones you have — the bar shows how many are left.",
-      "g4": "Set a reminder",
-      "g4Text": "Do not miss a deadline — pick a date and the reminder lands in your calendar.",
-      "g5": "Make it yours",
-      "g5Text": "Language, large type, plain language and read-aloud — in one place.",
-      "g6": "Sign in to keep your chats",
-      "g6Text": "Email and password — half a minute. Your chats stay in your account.",
       "phHello": "Hello!",
       "phInput": "How do I renew my pass...",
       "phStep1": "1. Apply",
@@ -510,15 +467,11 @@
       "phDocs": "Documents",
       "phDoc1": "Passport",
       "phDoc2": "ID card",
-      "phDoc3": "Fee payment",
-      "phRemind": "GovBot · reminder",
-      "phRemindText": "Passport expires in 30 days",
-      "phCalendar": "Add to calendar",
-      "phBigFont": "Large type",
-      "phPlain": "Plain language",
-      "phSave": "Keep this chat",
-      "phEmail": "Sign in with email",
-      "ready": "Ready? Ask your first question."
+      "phDoc3": "Fee payment"
+    },
+    "how": {
+      "h1": "How it works",
+      "lead": "Ask a question and GovBot shows the steps and the official source: from a phone or a computer, in three languages."
     }
   },
   "reading": {
@@ -528,5 +481,22 @@
   },
   "cta": {
     "ask": "Ask"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "draft": "Draft — pending legal review",
+    "whatTitle": "What GovBot is",
+    "whatText": "GovBot is an AI assistant that explains public services in Uzbekistan in plain language. It is not a government service: answers are for information only, and decisions are made by the competent authority.",
+    "storeTitle": "What we store",
+    "storeAccount": "Your account: email, name, language and a hash of your password (the password itself is never stored).",
+    "storeChats": "Your conversations with the assistant, so you can reopen them.",
+    "storeRatings": "Your ratings of answers and optional comments, to improve the answers.",
+    "storeGuest": "Guest mode stores nothing: the conversation stays in your browser only.",
+    "leaveTitle": "What leaves the server",
+    "leaveText": "To prepare an answer, your question and the last 10 messages of the conversation are sent to OpenAI. Before that, GovBot masks passport, PINFL, card and phone numbers and email addresses. Please do not type them anyway.",
+    "choicesTitle": "Your choices",
+    "choicesExport": "Download everything stored about you, or delete your account with all conversations — <0>in your profile</0>.",
+    "choicesLogout": "Signing out revokes your session on the server.",
+    "choicesRetention": "How long old conversations are kept is set by the service operator."
   }
 }

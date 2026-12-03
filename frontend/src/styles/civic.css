@@ -205,13 +205,12 @@ html[data-a11y="high"][data-theme] {
 }
 html[data-a11y="high"] .navbar { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-a11y="high"] .lp-orn, html[data-a11y="high"] .lp-frieze, html[data-a11y="high"] .lp-arch { display: none; }
-html[data-a11y="high"] .card, html[data-a11y="high"] .scenario-card, html[data-a11y="high"] .lp-card,
+html[data-a11y="high"] .card, html[data-a11y="high"] .scenario-card,
 html[data-a11y="high"] .lp-chip, html[data-a11y="high"] .lp-ask,
 html[data-a11y="high"] .lp-phone { border: 2px solid #1D1D1F; }
-html[data-a11y="high"] .lp-eyebrow { border: 2px solid #1D1D1F; background: #FFFFFF; }
 html[data-a11y="high"] .lp-band, html[data-a11y="high"] .site-footer { border-block: 2px solid #1D1D1F; }
 html[data-a11y="high"] .nav-link.active { background: transparent; box-shadow: inset 0 -4px 0 var(--accent); }
-html[data-a11y="high"] .lp-muted, html[data-a11y="high"] .lp-lead, html[data-a11y="high"] .lp-card p { color: #3A3A3C; }
+html[data-a11y="high"] .lp-muted, html[data-a11y="high"] .lp-lead { color: #3A3A3C; }
 html[data-a11y="high"] .lang-btn.active, html[data-a11y="high"] .seg-btn.active { outline: 2px solid #1D1D1F; }
 
 /* ---- 11. Touch targets ---- */

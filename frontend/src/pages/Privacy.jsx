@@ -1,49 +1,42 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import HelpContacts from "../components/HelpContacts";
 
+const STORE_ITEMS = ["storeAccount", "storeChats", "storeRatings", "storeGuest"];
+
 /**
- * Plain-language summary of what GovBot stores and why. It describes the system as
- * built (see CLAUDE.md §6 for the env flags it mentions).
- *
- * DRAFT — the wording must be reviewed by a lawyer before a public launch (tracked as
- * LEGAL in docs/research/upgrade-plan.md). Kept in English for all languages until the
- * reviewed text is translated, so no unreviewed legal wording ships in three variants.
+ * Plain-language summary of what GovBot stores and why, in the interface language. It
+ * describes the system as built (see CLAUDE.md §4.3 for the masking and history limits).
+ * `privacy.draft` stays until the owner has had the wording checked by a lawyer.
  */
 export default function Privacy() {
   const { t } = useTranslation();
   return (
     <article className="page prose">
-      <h1>{t("footer.privacy")}</h1>
-      <p><em>Draft — pending legal review.</em></p>
+      <h1>{t("privacy.title")}</h1>
+      <p className="ds-note">{t("privacy.draft")}</p>
 
-      <h2>What GovBot is</h2>
-      <p>{t("footer.about")} {t("trust.disclaimer")}</p>
+      <h2>{t("privacy.whatTitle")}</h2>
+      <p>{t("privacy.whatText")}</p>
 
-      <h2>What we store</h2>
+      <h2>{t("privacy.storeTitle")}</h2>
       <ul>
-        <li>Your account: email, name, preferred language, a hashed password.</li>
-        <li>Your conversations with the assistant, so you can reopen them.</li>
-        <li>Your 👍 / 👎 ratings and optional comments, to improve answers.</li>
-        <li>Guest chat (when enabled) is not stored: the conversation stays in your browser.</li>
+        {STORE_ITEMS.map((key) => (
+          <li key={key}>{t(`privacy.${key}`)}</li>
+        ))}
       </ul>
 
-      <h2>What leaves the server</h2>
-      <p>
-        Questions are sent to the AI provider (OpenAI) to generate an answer. Before that,
-        GovBot masks passport numbers, PINFL, card numbers, phone numbers and email
-        addresses. Please do not type them anyway.
-      </p>
+      <h2>{t("privacy.leaveTitle")}</h2>
+      <p>{t("privacy.leaveText")}</p>
 
-      <h2>Your choices</h2>
+      <h2>{t("privacy.choicesTitle")}</h2>
       <ul>
         <li>
-          Download everything stored about you, or delete your account and all conversations,
-          from your <Link to="/profile">profile</Link>.
+          <Trans i18nKey="privacy.choicesExport" components={[<Link key="profile" to="/profile" aria-label={t("nav.profile")} />]} />
         </li>
-        <li>Signing out revokes your session on the server.</li>
-        <li>Operators may configure automatic deletion of old conversations.</li>
+        <li>{t("privacy.choicesLogout")}</li>
+        <li>{t("privacy.choicesRetention")}</li>
       </ul>
 
       <h2>{t("help.title")}</h2>

@@ -14,10 +14,6 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import Landing from "./Landing";
-import About from "./About";
-import Guide from "./Guide";
-
-const FREE_GUIDE = /Birinchi uch savol — ro'yxatsiz/;
 
 function renderAt(node) {
   return render(<MemoryRouter>{node}</MemoryRouter>);
@@ -131,33 +127,5 @@ describe("Landing (single ask flow)", () => {
     fireEvent.click(screen.getByRole("button", { name: "So'rash" }));
     expect(state.prefill).toBe("Pasport?");
     expect(sessionStorage.getItem("govbot.pendingQuestion")).toBe("Pasport?");
-  });
-});
-
-describe("About and Guide pages", () => {
-  it("About renders its H1, the Hozir badge on Web and a CTA to /guide", () => {
-    renderAt(<About />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Davlat bilan muloqot");
-    expect(screen.getByText("Hozir")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Yo'riqnomani ochish" })).toHaveAttribute("href", "/guide");
-  });
-
-  it("About and Guide ask CTAs use the shared cta.ask label", () => {
-    renderAt(<About />);
-    expect(screen.getByRole("button", { name: "So'rash" })).toBeInTheDocument();
-    cleanup();
-    renderAt(<Guide />);
-    expect(screen.getByRole("button", { name: "So'rash" })).toBeInTheDocument();
-  });
-
-  it("Guide renders its H1 and six steps; the free-questions sentence needs guest chat", () => {
-    renderAt(<Guide />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("olti qadamda");
-    expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThanOrEqual(6);
-    expect(screen.queryByText(FREE_GUIDE)).toBeNull();
-    cleanup();
-    mockConfig.guest_chat = true;
-    renderAt(<Guide />);
-    expect(document.body.textContent).toMatch(FREE_GUIDE);
   });
 });

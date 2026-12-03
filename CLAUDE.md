@@ -368,9 +368,11 @@ admin update and before a restore, so restores are undoable.
 - **Landing:** direction D — pill eyebrow, H1 "Har bir savolga — aniq yo'l.", hero ask box (text + mic +
   "So'rash" via `askAiTarget`), girih frieze + gold arch, sample answer, 6 audience cards, accessibility
   block, 14-region band, 3 steps, closing CTA; "3 ta savol — ro'yxatsiz" only when `guest_chat`; no pricing.
-  **`/about`** (problem, bento, 5-step pipeline, principles, roadmap) and **`/guide`** (6 steps with CSS phone
-  mock-ups + "Install app" card: `beforeinstallprompt` captured at boot in `utils/pwaInstall.js`, iOS Share →
-  Add to Home Screen text, hidden in standalone). Nav: Katalog, AI suhbat, Loyiha haqida, Yo'riqnoma (+ Admin).
+  **`/how`** (2026-12, replaces `/about` + `/guide`, which redirect to it): 3 steps with CSS phone mock-ups,
+  "how an answer is made" in 4 stages, 4 principles, 4-row roadmap, `AppDownloadCard` (APK; hidden in
+  standalone), one `cta.ask` button. Nav: Katalog, So'rash, Bu qanday ishlaydi (+ Admin). Footer: those three +
+  Maxfiylik, help links (foreigners page per UI language), hotlines, Android link, one legal line `footer.legal`.
+  **`/privacy`** is fully localized (`privacy.*`) and keeps a `privacy.draft` line until legal review.
 - **Chat:** guest mode (`<Chat guest />`, nothing stored), stop button (AbortController),
   "simple language" toggle, read-aloud (Web Speech TTS, only when a voice exists for the
   language), "answered in …" note when the reply language differs from the UI.
