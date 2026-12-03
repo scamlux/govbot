@@ -68,7 +68,7 @@ export default function CommandPalette({ open, onClose }) {
   // Last option is always "ask the AI" when there is a query.
   const options = [
     ...results.map((r) => ({ kind: "scenario", id: r.slug, label: r.title, hint: r.excerpt })),
-    ...(q ? [{ kind: "ask", id: "__ask__", label: t("palette.ask", { q }) }] : []),
+    ...(q ? [{ kind: "ask", id: "__ask__", label: `${t("cta.ask")}: «${q}»` }] : []),
   ];
 
   const choose = (option) => {

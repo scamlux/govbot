@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { scenariosApi } from "../api/endpoints";
+import AskButton from "../components/AskButton";
 import Icon from "../components/Icon";
 import Section from "../components/Section";
 
@@ -131,7 +132,7 @@ export default function About() {
         <p className="lp-lead">{t("civic.about.ctaLead")}</p>
         <div className="lp-actions">
           <Link to="/guide" className="lp-btn lp-btn-primary">{t("civic.about.ctaGuide")}</Link>
-          <Link to="/chat" className="lp-btn lp-btn-ghost">{t("civic.about.ctaAsk")}</Link>
+          <AskButton className="lp-btn lp-btn-ghost" />
         </div>
       </section>
     </div>

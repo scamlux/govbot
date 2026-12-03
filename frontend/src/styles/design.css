@@ -165,3 +165,16 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0ms !important; animation-delay: 0ms !important; transition-duration: 0ms !important; }
 }
+
+/* Landing: ask box extras and catalog groups */
+.lp-askbox { width: 100%; max-width: 680px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lp-askbox .lp-ask { width: 100%; }
+.lp-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lp-examples .ds-chip { cursor: pointer; }
+.lp-ask-go:disabled { opacity: 0.5; cursor: not-allowed; }
+.lp-note-link { color: var(--ds-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.lp-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.lp-group { display: flex; align-items: center; gap: 12px; padding: 16px 18px; color: var(--ds-ink); text-decoration: none; font-weight: 600; }
+.lp-group:hover { border-color: var(--ds-accent); }
+.lp-group svg { color: var(--ds-accent); flex: none; }
+.lp-groups .skeleton-card { min-height: 64px; }

@@ -1,8 +1,8 @@
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useConfig } from "../config/ConfigContext";
 import { useAuth } from "../auth/AuthContext";
+import AskButton from "../components/AskButton";
 import InstallCard from "../components/InstallCard";
 
 /** Mini phone screens, drawn in CSS: purely decorative (the step text carries the meaning). */
@@ -141,7 +141,7 @@ export default function Guide() {
       <section className="lp-closing" aria-labelledby="guide-cta">
         <h2 id="guide-cta" className="lp-h1 lp-h1-sm">{t("civic.guide.ready")}</h2>
         <div className="lp-actions">
-          <Link to="/chat" className="lp-btn lp-btn-primary">{t("civic.guide.ask")}</Link>
+          <AskButton className="lp-btn lp-btn-primary" />
         </div>
       </section>
     </div>

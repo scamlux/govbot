@@ -3,7 +3,7 @@
   "tagline": "Davlat ma'lumotlari — sun'iy intellekt bilan oson.",
   "nav": {
     "home": "Bosh sahifa",
-    "chat": "AI suhbat",
+    "chat": "So'rash",
     "scenarios": "Katalog",
     "admin": "Admin",
     "login": "Kirish",
@@ -203,7 +203,8 @@
     "readAloud": "Ovoz chiqarib o'qish",
     "stopReading": "O'qishni to'xtatish",
     "rateLimited": "Qisqa vaqtda juda ko'p savol. Biroz kuting va qayta urinib ko'ring.",
-    "answeredIn": "Javob tili: {{lang}}"
+    "answeredIn": "Javob tili: {{lang}}",
+    "suggestion4": "Pensiya uchun qayerga murojaat qilaman?"
   },
   "scenarios": {
     "title": "Stsenariylar katalogi",
@@ -211,7 +212,6 @@
     "searchPlaceholder": "Mavzularni qidirish…",
     "allCategories": "Barchasi",
     "noResults": "Stsenariylar topilmadi.",
-    "askAI": "Bu haqida AI dan so'rash",
     "askPrefill": "Bu haqida batafsil ayting: {{title}}",
     "updated": "Yangilangan",
     "backToCatalog": "Katalogga qaytish",
@@ -388,83 +388,26 @@
     "docEmbed": "GovBot",
     "dangerTitle": "Xavfli hudud",
     "docAbout": "Loyiha haqida — GovBot",
-    "docGuide": "Yo'riqnoma — GovBot"
+    "docGuide": "Yo'riqnoma — GovBot",
+    "serverWaking": "Server uyg'onmoqda — taxminan 30 soniya"
   },
   "palette": {
     "title": "Qidiruv",
     "placeholder": "Mavzuni qidiring yoki AI dan so'rang…",
-    "ask": "AI dan so'rash: «{{q}}»",
     "empty": "Mos mavzu topilmadi.",
     "hint": "↑↓ — tanlash · Enter — ochish · Esc — yopish"
   },
   "civic": {
     "landing": {
-      "eyebrow": "Har bir inson uchun · 14 hudud · 3 til",
       "h1a": "Har bir savolga —",
       "h1b": "aniq yo'l.",
-      "lead": "GovBot — O'zbekistondagi har bir inson uchun davlat xizmatlari bo'yicha yordamchi. Pasportdan biznesgacha, o'z tilingizda.",
+      "lead": "Davlat xizmatlari bo'yicha yordamchi — o'z tilingizda.",
       "askLabel": "Savolingiz",
       "askPlaceholder": "Savolingizni yozing yoki ayting",
       "mic": "Ovozli savol",
-      "ask": "So'rash",
-      "free": "3 ta savol — ro'yxatdan o'tmasdan, bepul",
       "sampleLabel": "Javob namunasi",
-      "sampleTag": "Namuna",
-      "sampleQ": "Nafaqa uchun qayerga murojaat qilaman?",
-      "sampleA": "Ariza my.gov.uz orqali yoki yaqin xizmat markazida beriladi. Kerakli hujjatlar ro'yxatini tayyorladim.",
-      "sampleChipDocs": "Hujjatlar ro'yxati",
-      "sampleChipVoice": "Ovozli tinglash",
-      "everyoneTitle": "Hamma uchun. Hech kim chetda qolmaydi.",
-      "everyoneLead": "Talabadan nafaqaxo'rgacha, tadbirkordan mehmongacha — har kim o'z savoliga javob topadi.",
-      "citizenTitle": "Fuqarolar",
-      "citizenText": "Pasport, ID-karta, propiska, nikoh, farzand tug'ilishi.",
-      "youthTitle": "Yoshlar va talabalar",
-      "youthText": "Birinchi pasport, guvohnomalar, harbiy hisob, o'qish.",
-      "elderTitle": "Keksa avlod",
-      "elderText": "Nafaqa, imtiyozlar, tibbiyot. Katta shrift va ovozli javob.",
-      "businessTitle": "Tadbirkorlar",
-      "businessText": "YaTT va MChJ ochish, soliqlar, litsenziyalar.",
-      "residentTitle": "Chet ellik rezidentlar",
-      "residentText": "Yashash guvohnomasi, ish ruxsatnomasi, ro'yxat.",
-      "touristTitle": "Sayyohlar",
-      "touristText": "Viza, vaqtincha ro'yxat, favqulodda yordam 112.",
-      "accessTitle": "O'qish qiyinmi? So'zlab bering.",
-      "accessVoice": "Ovoz bilan so'rang va tinglang",
-      "accessFont": "Katta shrift va yuqori kontrast",
-      "accessPlain": "Oddiy til — murakkab atamalarsiz",
-      "accessLang": "O'zbek tili — birinchi o'rinda",
-      "accessNote": "Ovozli savol va tinglash brauzeringiz qo'llab-quvvatlasa ishlaydi.",
-      "regionsTitle": "Qoraqalpog'istondan Farg'onagacha.",
-      "regionsLead": "Bitta yordamchi — butun yurt uchun. Qayerda bo'lmang, javob bir savol uzoqlikda.",
-      "stepsTitle": "Uch qadamda javob",
-      "step1Title": "So'rang",
-      "step1Text": "Yozing yoki ayting — o'zbek, rus yoki ingliz tilida.",
-      "step2Title": "Yo'lni oling",
-      "step2Text": "Qadamlar, hujjatlar ro'yxati va rasmiy manba havolasi.",
-      "step3Title": "Saqlang va bajaring",
-      "step3Text": "Hujjatlarni belgilang va muddatni kalendarga eslatma qilib qo'shing.",
-      "closing1": "Yurt xizmatlari —",
-      "closing2": "bir savol uzoqlikda.",
-      "closingLead": "Rasmiy manbalarga tayangan javoblar — o'z tilingizda.",
-      "closingLeadFree": "Birinchi uch savol — bepul va ro'yxatsiz.",
-      "closingCta": "Savol berish",
-      "closingTopics": "Mavzular"
-    },
-    "regions": {
-      "qq": "Qoraqalpog'iston",
-      "xr": "Xorazm",
-      "nv": "Navoiy",
-      "bx": "Buxoro",
-      "sm": "Samarqand",
-      "qa": "Qashqadaryo",
-      "su": "Surxondaryo",
-      "jz": "Jizzax",
-      "sr": "Sirdaryo",
-      "tv": "Toshkent viloyati",
-      "ts": "Toshkent shahri",
-      "nm": "Namangan",
-      "an": "Andijon",
-      "fg": "Farg'ona"
+      "signInToAsk": "Savol berish uchun kiring",
+      "noSignup": "Ro'yxatdan o'tmasdan"
     },
     "about": {
       "eyebrow": "Loyiha haqida",
@@ -524,8 +467,7 @@
       "r4Text": "Yaqin xizmat markazi, navbat va mahalliy qoidalar.",
       "ctaTitle": "Ko'rib chiqing, qanday ishlaydi.",
       "ctaLead": "Olti qadamlik vizual yo'riqnoma — bir daqiqada.",
-      "ctaGuide": "Yo'riqnomani ochish",
-      "ctaAsk": "Savol berish"
+      "ctaGuide": "Yo'riqnomani ochish"
     },
     "guide": {
       "h1": "GovBot'dan foydalanish — olti qadamda.",
@@ -566,13 +508,15 @@
       "installButton": "O'rnatish",
       "installIos": "Safari'da pastdagi «Ulashish» tugmasini bosing, so'ng «Bosh ekranga qo'shish» ni tanlang.",
       "installOther": "Brauzer menyusidan «Ilovani o'rnatish» yoki «Bosh ekranga qo'shish» ni tanlang.",
-      "ready": "Tayyormisiz? Birinchi savolni bering.",
-      "ask": "Savol berish"
+      "ready": "Tayyormisiz? Birinchi savolni bering."
     }
   },
   "reading": {
     "label": "O'qish sozlamalari",
     "contrast": "Yuqori kontrast",
     "plain": "Oddiy til"
+  },
+  "cta": {
+    "ask": "So'rash"
   }
 }

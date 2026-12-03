@@ -8,6 +8,7 @@ import Footer from "./components/Footer";
 import CommandPalette from "./components/CommandPalette";
 import OfflineBanner from "./components/OfflineBanner";
 import Spinner from "./components/Spinner";
+import WakingSpinner from "./components/WakingSpinner";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AdminRoute from "./auth/AdminRoute";
@@ -39,7 +40,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 function ChatRoute() {
   const { user, loading } = useAuth();
   const config = useConfig();
-  if (loading || (!user && !config.loaded)) return <Spinner full />;
+  if (loading || (!user && !config.loaded)) return <WakingSpinner />;
   if (!user && config.guest_chat) return <Chat guest />;
   return (
     <ProtectedRoute>

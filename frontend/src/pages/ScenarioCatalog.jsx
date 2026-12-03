@@ -139,7 +139,7 @@ export default function ScenarioCatalog() {
                   navigate(target.to, { state: target.state });
                 }}
               >
-                <Icon name="chat" size={20} /> {t("scenarios.askAI")}
+                <Icon name="chat" size={20} /> {t("cta.ask")}
               </button>
             )}
           </div>

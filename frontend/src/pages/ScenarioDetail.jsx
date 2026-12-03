@@ -258,7 +258,7 @@ export default function ScenarioDetail() {
 
       <div className="sticky-ask">
         <button type="button" className="btn btn-primary btn-lg" onClick={askAI}>
-          <Icon name="chat" size={20} /> {t("scenarios.askAI")}
+          <Icon name="chat" size={20} /> {t("cta.ask")}
         </button>
       </div>
     </article>
