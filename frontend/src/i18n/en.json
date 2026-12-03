@@ -204,7 +204,16 @@
     "stopReading": "Stop reading",
     "rateLimited": "Too many questions in a short time. Please wait a little and try again.",
     "answeredIn": "Answered in {{lang}}",
-    "suggestion4": "Where do I apply for a pension?"
+    "suggestion4": "Where do I apply for a pension?",
+    "guestLine": "Guest mode: this chat isn't saved.",
+    "guestSaveCard": "Sign in to keep your chat history.",
+    "guestLimit": "You've reached today's limit. Sign in to keep going without one.",
+    "planLimit": "You've reached your plan's limit. Switch plans or try again tomorrow.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "help": "Help: 112 · 1173 · 1242",
+    "moreActions": "More actions",
+    "deleteChat": "Delete conversation"
   },
   "scenarios": {
     "title": "Scenario Catalog",
@@ -274,15 +283,6 @@
   "trust": {
     "disclaimer": "GovBot is an AI assistant, not an official body. Answers can be wrong or outdated. Check important details with the responsible agency.",
     "checkOfficial": "Check the official source",
-    "onboardTitle": "Before you start",
-    "onboard1Title": "What GovBot does",
-    "onboard1Body": "It explains public services in Uzbekistan in plain language and points you to the official source.",
-    "onboard2Title": "Double-check what matters",
-    "onboard2Body": "AI can make mistakes. Fees, deadlines and documents can change — confirm them with the agency or on my.gov.uz before acting.",
-    "onboard3Title": "Your data",
-    "onboard3Body": "Do not type passport numbers, PINFL, card numbers or phone numbers. GovBot masks them before sending a question to the AI provider, but it is safer not to share them.",
-    "onboardAccept": "I understand",
-    "onboardMore": "Read more",
     "verified": "Verified {{date}}",
     "notVerified": "Not yet verified",
     "originCatalog": "GovBot catalog",
@@ -389,7 +389,10 @@
     "dangerTitle": "Danger zone",
     "docAbout": "About — GovBot",
     "docGuide": "Guide — GovBot",
-    "serverWaking": "Server is waking up — about 30 seconds"
+    "serverWaking": "Server is waking up — about 30 seconds",
+    "groupToday": "Today",
+    "groupWeek": "This week",
+    "groupEarlier": "Earlier"
   },
   "palette": {
     "title": "Search",

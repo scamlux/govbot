@@ -7,7 +7,7 @@ import i18n from "../i18n";
 import Modal from "./Modal";
 import { ConfirmProvider, useConfirm } from "./ConfirmDialog";
 import HelpContacts, { OFFICIAL_LINES } from "./HelpContacts";
-import { AiDisclaimer, AiOnboarding } from "./AiNotice";
+import { AiDisclaimer } from "./AiNotice";
 import MessageBubble from "./MessageBubble";
 import { buildIcs } from "../utils/ics";
 import { toSpeakable } from "../hooks/useSpeechOutput";
@@ -95,21 +95,12 @@ describe("HelpContacts", () => {
 });
 
 // ---------------------------------------------------------------------------
-// A1 — disclaimer + one-time onboarding
+// A1 — disclaimer
 // ---------------------------------------------------------------------------
 describe("AiNotice", () => {
   it("shows the disclaimer text", () => {
     render(<AiDisclaimer />);
     expect(screen.getByRole("note").textContent).toMatch(/not an official body/);
-  });
-
-  it("shows onboarding once and remembers dismissal", () => {
-    const { unmount } = render(<AiOnboarding />);
-    fireEvent.click(screen.getByText("I understand"));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    unmount();
-    render(<AiOnboarding />);
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

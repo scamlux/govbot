@@ -187,7 +187,7 @@
     "sources": "Manbalar:",
     "liveBadge": "jonli qidiruv",
     "feedbackUp": "Foydali",
-    "feedbackDown": "Foydasiz",
+    "feedbackDown": "Foydali emas",
     "feedbackReasonPlaceholder": "Nima noto'g'ri edi? (ixtiyoriy)",
     "export": "Suhbatni yuklab olish",
     "voiceInput": "Ovozli kiritish",
@@ -204,7 +204,16 @@
     "stopReading": "O'qishni to'xtatish",
     "rateLimited": "Qisqa vaqtda juda ko'p savol. Biroz kuting va qayta urinib ko'ring.",
     "answeredIn": "Javob tili: {{lang}}",
-    "suggestion4": "Pensiya uchun qayerga murojaat qilaman?"
+    "suggestion4": "Pensiya uchun qayerga murojaat qilaman?",
+    "guestLine": "Mehmon rejimi: suhbat saqlanmaydi.",
+    "guestSaveCard": "Suhbat tarixini saqlash uchun hisobingizga kiring.",
+    "guestLimit": "Bugungi limit tugadi. Cheklovsiz davom etish uchun hisobingizga kiring.",
+    "planLimit": "Tarif limitiga yetdingiz. Tarifni almashtiring yoki ertaga qayta urinib ko'ring.",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "help": "Yordam: 112 · 1173 · 1242",
+    "moreActions": "Boshqa amallar",
+    "deleteChat": "Suhbatni o'chirish"
   },
   "scenarios": {
     "title": "Stsenariylar katalogi",
@@ -274,15 +283,6 @@
   "trust": {
     "disclaimer": "GovBot — sun'iy intellekt yordamchisi, davlat organi emas. Javoblar noto'g'ri yoki eskirgan bo'lishi mumkin. Muhim tafsilotlarni mas'ul idorada tekshiring.",
     "checkOfficial": "Rasmiy manbada tekshirish",
-    "onboardTitle": "Boshlashdan oldin",
-    "onboard1Title": "GovBot nima qiladi",
-    "onboard1Body": "O'zbekistondagi davlat xizmatlarini oddiy tilda tushuntiradi va rasmiy manbaga havola beradi.",
-    "onboard2Title": "Muhim narsani tekshiring",
-    "onboard2Body": "Sun'iy intellekt xato qilishi mumkin. To'lovlar, muddatlar va hujjatlar o'zgaradi — harakat qilishdan oldin idorada yoki my.gov.uz da aniqlang.",
-    "onboard3Title": "Ma'lumotlaringiz",
-    "onboard3Body": "Pasport, JShShIR, karta va telefon raqamlarini yozmang. GovBot ularni AI provayderiga yuborishdan oldin yashiradi, lekin ularni ko'rsatmaslik xavfsizroq.",
-    "onboardAccept": "Tushundim",
-    "onboardMore": "Batafsil",
     "verified": "Tekshirilgan: {{date}}",
     "notVerified": "Hali tekshirilmagan",
     "originCatalog": "GovBot katalogi",
@@ -389,7 +389,10 @@
     "dangerTitle": "Xavfli hudud",
     "docAbout": "Loyiha haqida — GovBot",
     "docGuide": "Yo'riqnoma — GovBot",
-    "serverWaking": "Server uyg'onmoqda — taxminan 30 soniya"
+    "serverWaking": "Server uyg'onmoqda — taxminan 30 soniya",
+    "groupToday": "Bugun",
+    "groupWeek": "Shu hafta",
+    "groupEarlier": "Avvalroq"
   },
   "palette": {
     "title": "Qidiruv",

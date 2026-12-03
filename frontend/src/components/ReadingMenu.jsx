@@ -4,24 +4,7 @@ import useDisclosure from "../hooks/useDisclosure";
 import { applyA11y, readA11y, saveA11y } from "../theme/a11y";
 import { FONT_SCALES, useTheme } from "../theme/ThemeContext";
 import Icon from "./Icon";
-
-const PLAIN_KEY = "govbot.plainLanguage";
-
-function readPlain() {
-  try {
-    return localStorage.getItem(PLAIN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function savePlain(on) {
-  try {
-    localStorage.setItem(PLAIN_KEY, on ? "1" : "0");
-  } catch {
-    /* storage unavailable — setting lasts for this page view only */
-  }
-}
+import { readPlain, savePlain } from "../utils/plainLanguage";
 
 function Switch({ label, checked, onChange }) {
   return (

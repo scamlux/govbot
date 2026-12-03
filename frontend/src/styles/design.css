@@ -178,3 +178,27 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
 .lp-group:hover { border-color: var(--ds-accent); }
 .lp-group svg { color: var(--ds-accent); flex: none; }
 .lp-groups .skeleton-card { min-height: 64px; }
+
+/* ---- Chat: answer actions, notes, sources, sidebar groups ---- */
+.answer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.answer-actions .msg-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 auto; margin: 0; }
+.fb-btn-text { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 14px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-surface); color: var(--ds-ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.fb-btn-text:hover { border-color: var(--ds-accent); }
+.fb-btn-text.active { background: var(--ds-accent-soft); border-color: var(--ds-accent); color: var(--ds-accent-hover); }
+.answer-copied { margin-left: 4px; }
+.answer-note { margin: 10px 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--ds-muted); }
+.source-chip-icon { flex: none; color: var(--ds-accent); }
+.source-chip { display: inline-flex; align-items: center; gap: 6px; }
+.chat-guest-line { margin: 0; padding: 6px 16px; text-align: center; }
+.chat-save-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.chat-save-card p { margin: 0; font-weight: 600; }
+.conv-group { margin-top: 12px; }
+.conv-group .sidebar-title { margin: 0 0 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; color: var(--ds-muted); }
+.conv-item { position: relative; display: flex; align-items: center; gap: 2px; }
+.conv-item .conv-open { flex: 1; min-width: 0; }
+.conv-item .conv-menu { flex: none; }
+.chat-header-new { display: none; }
+.ai-disclaimer { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; }
+@media (max-width: 900px) {
+  .chat-header-new { display: inline-flex; }
+}

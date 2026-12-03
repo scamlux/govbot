@@ -2,18 +2,21 @@ import { useTranslation } from "react-i18next";
 
 /**
  * R5 — "Related questions" suggestion chips shown under an assistant reply.
- * Renders up to 3 clickable chips; picking one re-asks that question via `onPick`.
- * Renders nothing when there are no items, so the caller can mount it unconditionally.
+ * Renders at most 2 clickable chips; picking one re-asks that question via `onPick`.
+ * `enabled` is false after the first answer of a conversation. Renders nothing when
+ * disabled or empty, so the caller can mount it unconditionally.
  */
-export default function RelatedQuestions({ items = [], onPick }) {
+const MAX_CHIPS = 2;
+
+export default function RelatedQuestions({ items = [], onPick, enabled = true }) {
   const { t } = useTranslation();
-  if (!Array.isArray(items) || items.length === 0) return null;
+  if (!enabled || !Array.isArray(items) || items.length === 0) return null;
 
   return (
     <div className="related-questions">
       <span className="related-questions-label">{t("chat.relatedTitle")}</span>
       <div className="related-questions-chips">
-        {items.slice(0, 3).map((q) => (
+        {items.slice(0, MAX_CHIPS).map((q) => (
           <button
             key={q.slug || q.title}
             type="button"

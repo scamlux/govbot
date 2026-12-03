@@ -159,7 +159,8 @@ describe("chat message share", () => {
 
   it("hides share without native or navigator.share", () => {
     bubble();
-    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Share" })).toBeNull();
   });
 
   it("shares answer with GovBot signature and taps haptics on feedback", async () => {
@@ -167,7 +168,8 @@ describe("chat message share", () => {
     const impact = vi.fn().mockResolvedValue();
     mockNative({ Share: { share }, Haptics: { impact } });
     bubble();
-    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Share" }));
     await waitFor(() => expect(share).toHaveBeenCalled());
     expect(share.mock.calls[0][0].text).toContain("— GovBot");
     fireEvent.click(screen.getByRole("button", { name: "Helpful" }));
