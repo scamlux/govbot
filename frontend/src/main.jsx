@@ -10,7 +10,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import { ConfigProvider } from "./config/ConfigContext";
 import { ThemeProvider } from "./theme/ThemeContext";
 import { registerServiceWorker } from "./registerSW";
-import "./utils/pwaInstall"; // captures beforeinstallprompt before the lazy /guide chunk loads
+import "./utils/pwaInstall"; // catches `appinstalled` at boot so AppDownloadCard can hide itself
 import { applyA11y, readA11y } from "./theme/a11y";
 import "./styles/global.css";
 import "./styles/upgrades.css";

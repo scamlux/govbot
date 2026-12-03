@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import app from "../config/app.json";
 import HelpContacts from "./HelpContacts";
 
 /** Light compact footer: hotlines in one row, three short link columns, legal line. */
@@ -20,6 +21,7 @@ export default function Footer() {
               <li><Link to="/chat">{t("nav.chat")}</Link></li>
               <li><Link to="/about">{t("nav.about")}</Link></li>
               <li><Link to="/guide">{t("nav.guide")}</Link></li>
+              <li><a href={app.android.url} download rel="noopener">{t("footer.android")}</a></li>
             </ul>
           </nav>
           <div className="footer-col">

@@ -16,7 +16,6 @@ vi.mock("../api/endpoints", () => ({
 import Landing from "./Landing";
 import About from "./About";
 import Guide from "./Guide";
-import InstallCard from "../components/InstallCard";
 
 const FREE_GUIDE = /Birinchi uch savol — ro'yxatsiz/;
 
@@ -160,45 +159,5 @@ describe("About and Guide pages", () => {
     mockConfig.guest_chat = true;
     renderAt(<Guide />);
     expect(document.body.textContent).toMatch(FREE_GUIDE);
-  });
-});
-
-describe("InstallCard", () => {
-  const originalUa = navigator.userAgent;
-  afterEach(() => {
-    Object.defineProperty(navigator, "userAgent", { value: originalUa, configurable: true });
-  });
-
-  it("shows the Share -> Add to Home Screen instruction on iOS", async () => {
-    await act(() => i18n.changeLanguage("en"));
-    Object.defineProperty(navigator, "userAgent", {
-      value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1",
-      configurable: true,
-    });
-    render(<InstallCard />);
-    expect(screen.getByRole("heading", { name: "Install app" })).toBeInTheDocument();
-    expect(screen.getByText(/Share.*Add to Home Screen/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
-  });
-
-  it("offers an Install button once beforeinstallprompt has been captured", async () => {
-    await act(() => i18n.changeLanguage("en"));
-    const prompt = vi.fn().mockResolvedValue(undefined);
-    const event = new Event("beforeinstallprompt");
-    Object.assign(event, { prompt, userChoice: Promise.resolve({ outcome: "accepted" }) });
-    render(<InstallCard />);
-    await act(async () => {
-      window.dispatchEvent(event);
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Install$/ }));
-    expect(prompt).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders nothing when the app is already installed (standalone)", async () => {
-    await act(() => i18n.changeLanguage("en"));
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
-    const { container } = render(<InstallCard />);
-    expect(container).toBeEmptyDOMElement();
-    delete window.matchMedia;
   });
 });

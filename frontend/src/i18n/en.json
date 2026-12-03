@@ -306,7 +306,20 @@
     "catalog": "Catalog",
     "help": "Help",
     "aboutTitle": "About",
-    "navTitle": "Navigation"
+    "navTitle": "Navigation",
+    "android": "Android app"
+  },
+  "app": {
+    "title": "GovBot for Android",
+    "text": "Questions, catalog and reminders on your phone. Works the same as the site.",
+    "download": "Download APK · {{version}} · {{size}} MB",
+    "requirements": "Android 7+ · allow installs from unknown sources",
+    "details": "Verify and install",
+    "step1": "Download the APK file.",
+    "step2": "Open the file and allow your browser to install apps.",
+    "step3": "Open GovBot.",
+    "sha": "SHA-256:",
+    "ios": "iPhone: in Safari, Share → Add to Home Screen"
   },
   "gov": {
     "brandSub": "Public services assistant",
@@ -505,11 +518,6 @@
       "phPlain": "Plain language",
       "phSave": "Keep this chat",
       "phEmail": "Sign in with email",
-      "installTitle": "Install app",
-      "installText": "GovBot opens from your home screen like a separate app, and the catalog can be read offline.",
-      "installButton": "Install",
-      "installIos": "In Safari tap Share at the bottom of the screen, then choose “Add to Home Screen”.",
-      "installOther": "In your browser menu choose “Install app” or “Add to Home Screen”.",
       "ready": "Ready? Ask your first question."
     }
   },

@@ -306,7 +306,20 @@
     "catalog": "Katalog",
     "help": "Yordam",
     "aboutTitle": "Xizmat haqida",
-    "navTitle": "Sahifalar"
+    "navTitle": "Sahifalar",
+    "android": "Android-ilova"
+  },
+  "app": {
+    "title": "GovBot Android uchun",
+    "text": "Savollar, katalog va eslatmalar — telefoningizda. Veb-sayt bilan bir xil ishlaydi.",
+    "download": "APK yuklab olish · {{version}} · {{size}} MB",
+    "requirements": "Android 7+ · noma'lum manbalardan o'rnatishga ruxsat bering",
+    "details": "Tekshirish va o'rnatish",
+    "step1": "APK faylini yuklab oling.",
+    "step2": "Faylni oching va brauzerga ilova o'rnatishga ruxsat bering.",
+    "step3": "GovBot'ni oching.",
+    "sha": "SHA-256:",
+    "ios": "iPhone: Safari’da Ulashish → Bosh ekranga qo'shish"
   },
   "gov": {
     "brandSub": "Davlat xizmatlari yordamchisi",
@@ -505,11 +518,6 @@
       "phPlain": "Oddiy til",
       "phSave": "Suhbatni saqlang",
       "phEmail": "Pochta bilan kirish",
-      "installTitle": "Ilovani o'rnatish",
-      "installText": "GovBot telefoningiz bosh ekranida alohida ilova kabi ochiladi, katalog esa internetsiz ham o'qiladi.",
-      "installButton": "O'rnatish",
-      "installIos": "Safari'da pastdagi «Ulashish» tugmasini bosing, so'ng «Bosh ekranga qo'shish» ni tanlang.",
-      "installOther": "Brauzer menyusidan «Ilovani o'rnatish» yoki «Bosh ekranga qo'shish» ni tanlang.",
       "ready": "Tayyormisiz? Birinchi savolni bering."
     }
   },

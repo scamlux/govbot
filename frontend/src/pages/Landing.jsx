@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
 import { useConfig } from "../config/ConfigContext";
+import AppDownloadCard from "../components/AppDownloadCard";
 import AskBox from "../components/AskBox";
 import CatalogGroups from "../components/CatalogGroups";
 import { GirihFrieze, HeroArch } from "../components/Ornaments";
@@ -30,7 +31,11 @@ export default function Landing() {
 
       <CatalogGroups />
 
-      {/* Task 6: the "GovBot for Android" download card (AppDownloadCard) goes here. */}
+      <section className="lp-sec lp-sec-tight lp-app">
+        <div className="lp-wrap lp-wrap-narrow">
+          <AppDownloadCard />
+        </div>
+      </section>
     </div>
   );
 }

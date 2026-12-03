@@ -214,3 +214,16 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
 .topic-actions .reminder { margin: 16px 0 0; }
 .topic-actions .reminder-help:empty { display: none; }
 .topic-actions .reminder-help { margin-top: 10px; }
+
+/* ---- App download card (Landing, Guide) ---- */
+.app-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 28px; }
+.app-card-title { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+.app-card-text { margin: 0; }
+.app-card .ds-note { margin: 0; }
+.app-card-btn { gap: 10px; white-space: normal; text-align: center; }
+.app-card-details { width: 100%; }
+.app-card-details summary { cursor: pointer; font-weight: 600; min-height: var(--ds-target); display: flex; align-items: center; }
+.app-card-details ol { margin: 8px 0 0; padding-left: 22px; line-height: 1.5; }
+.app-card-details ol li + li { margin-top: 4px; }
+.app-card-sha { margin-top: 10px !important; }
+.app-card-sha code { display: block; margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: var(--ds-bg); font-size: 0.78rem; word-break: break-all; }

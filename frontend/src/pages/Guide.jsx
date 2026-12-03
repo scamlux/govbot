@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useConfig } from "../config/ConfigContext";
 import { useAuth } from "../auth/AuthContext";
 import AskButton from "../components/AskButton";
-import InstallCard from "../components/InstallCard";
+import AppDownloadCard from "../components/AppDownloadCard";
 
 /** Mini phone screens, drawn in CSS: purely decorative (the step text carries the meaning). */
 function Phone({ children }) {
@@ -134,7 +134,7 @@ export default function Guide() {
 
       <section className="lp-sec lp-sec-tight">
         <div className="lp-wrap lp-wrap-narrow">
-          <InstallCard />
+          <AppDownloadCard />
         </div>
       </section>
 
