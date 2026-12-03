@@ -202,3 +202,15 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
 @media (max-width: 900px) {
   .chat-header-new { display: inline-flex; }
 }
+
+/* ---- Catalog groups and topic page ---- */
+.filter-row a.filter-pill { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.catalog-group { margin-top: 32px; scroll-margin-top: calc(var(--nav-h, 76px) + 16px); }
+.catalog-group h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 1.3rem; color: var(--ds-ink); }
+.catalog-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.topic-actions { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ds-line); }
+.topic-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.topic-actions .ds-btn--primary { white-space: normal; text-align: center; }
+.topic-actions .reminder { margin: 16px 0 0; }
+.topic-actions .reminder-help:empty { display: none; }
+.topic-actions .reminder-help { margin-top: 10px; }

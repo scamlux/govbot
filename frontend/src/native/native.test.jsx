@@ -119,11 +119,13 @@ function renderScenario() {
 describe("scenario reminder and share", () => {
   it("downloads .ics on the web and hides share", async () => {
     renderScenario();
+    fireEvent.click(await screen.findByRole("button", { name: "More actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Share" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remind me" }));
     const input = await screen.findByLabelText("Reminder date");
     fireEvent.change(input, { target: { value: FUTURE_ISO } });
     fireEvent.click(screen.getByRole("button", { name: /Download \.ics/ }));
     expect(downloadIcs).toHaveBeenCalled();
-    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
   });
 
   it("schedules a local notification in the native app", async () => {
@@ -134,6 +136,8 @@ describe("scenario reminder and share", () => {
     };
     mockNative({ LocalNotifications: plugin });
     renderScenario();
+    fireEvent.click(await screen.findByRole("button", { name: "More actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remind me" }));
     const input = await screen.findByLabelText("Reminder date");
     fireEvent.change(input, { target: { value: FUTURE_ISO } });
     fireEvent.click(screen.getByRole("button", { name: /Remind me/ }));
@@ -145,7 +149,8 @@ describe("scenario reminder and share", () => {
   it("shows share when navigator.share exists", async () => {
     navigator.share = vi.fn();
     renderScenario();
-    expect(await screen.findByRole("button", { name: "Share" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "More actions" }));
+    expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
   });
 });
 

@@ -150,15 +150,12 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 .checklist-box input { width: 20px; height: 20px; margin-top: 0.15rem; accent-color: var(--brand); flex: none; }
 .checklist-box .done { text-decoration: line-through; color: var(--ink-soft); }
 .checklist-progress { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); margin: 0.6rem 0 0; }
-.checklist-empty { color: var(--ink-soft); font-size: 0.9rem; margin: 0; }
 .reminder { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; margin: 1.25rem 0; }
 .reminder label { display: grid; gap: 0.2rem; font-size: 0.85rem; font-weight: 600; }
 .reminder input {
   min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
   font: inherit; background: var(--surface); color: var(--ink);
 }
-.sticky-ask { position: sticky; bottom: 1rem; display: flex; justify-content: center; margin-top: 1.5rem; z-index: 5; }
-.sticky-ask .btn { box-shadow: var(--shadow); }
 .skeleton {
   background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
   background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: var(--radius);
@@ -222,7 +219,6 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 .danger-zone { border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
 button.gap-q { background: none; border: none; padding: 0.15rem 0; font: inherit; text-align: left; cursor: pointer; color: var(--brand-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
 /* R1 — long Uzbek labels must wrap on narrow phones instead of overflowing (320px). */
-.sticky-ask .btn { white-space: normal; max-width: 100%; text-align: center; }
 .page { overflow-wrap: anywhere; }
 
 /* ---- D2: embeddable widget ---- */

@@ -225,16 +225,16 @@
     "updated": "Updated",
     "backToCatalog": "Back to catalog",
     "documents": "Documents to prepare",
-    "documentsEmpty": "The document list for this topic hasn't been structured yet — see the guide below and the official source.",
     "progress": "{{done}} of {{total}} ready",
     "source": "Official source",
-    "remind": "Add a reminder to my calendar",
+    "remind": "Remind me",
     "remindDate": "Reminder date",
     "remindSave": "Download .ics",
-    "breadcrumbHome": "Home",
     "audience": "For",
     "listen": "Listen",
-    "stopListening": "Stop"
+    "stopListening": "Stop",
+    "showAll": "Show all",
+    "notFoundOne": "No such topic"
   },
   "errors": {
     "network": "Network error — is the backend running?",
@@ -366,13 +366,8 @@
     "carriedQuestion": "Your question was saved — we will continue after you sign in",
     "metaSource": "Source",
     "metaUpdated": "Updated",
-    "metaStatus": "Status",
-    "metaStatusReview": "under review",
-    "metaStatusVerified": "verified {{date}}",
-    "remindHelper": "Choose a date",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The address may be wrong or the page may have moved.",
-    "notFoundCatalog": "Open the catalog",
     "exportYou": "You",
     "exportBot": "GovBot",
     "searchShort": "E.g. passport",
@@ -392,7 +387,11 @@
     "serverWaking": "Server is waking up — about 30 seconds",
     "groupToday": "Today",
     "groupWeek": "This week",
-    "groupEarlier": "Earlier"
+    "groupEarlier": "Earlier",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "metaVerifiedShort": "verified {{date}}",
+    "metaUpdatedShort": "updated {{date}}"
   },
   "palette": {
     "title": "Search",

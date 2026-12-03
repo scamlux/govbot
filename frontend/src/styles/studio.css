@@ -247,7 +247,6 @@ body { font-size: 1rem; line-height: 1.55; }
 }
 .detail-head h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); letter-spacing: -0.03em; line-height: 1.08; overflow-wrap: break-word; text-wrap: balance; }
 
-.sticky-ask .btn { box-shadow: none; }
 
 /* ---- Auth, notfound, profile, admin ---- */
 .login-card { border-radius: 12px; border: 1px solid var(--line); box-shadow: none; background: var(--surface); }
@@ -353,16 +352,7 @@ html[data-a11y="high"] .bubble-row.user .bubble { border: 2px solid var(--st-on-
 
 /* ---- R5: trust row = icon + 2-line label (title / small sub), equal columns ---- */
 
-/* ---- R5: sticky "Ask AI" bar — compact, fades over text, never hides the last lines ---- */
 .scenario-detail { padding-bottom: 2rem; }
-.sticky-ask {
-  bottom: 0; margin: 1.5rem 0 0; padding: 2.5rem 0 1rem;
-  background: linear-gradient(to top, var(--st-bg-paper, var(--bg)) 0%, var(--st-bg-paper, var(--bg)) 55%, transparent 100%);
-  pointer-events: none;
-}
-.sticky-ask .btn { pointer-events: auto; width: auto; max-width: min(100%, 420px); }
-.scenario-detail a, .scenario-detail button, .scenario-detail input, .scenario-detail summary,
-.scenario-detail [tabindex] { scroll-margin-bottom: 7.5rem; }
 
 /* R5: low-vision dark — avatar initial was white on the light-blue brand (1.9:1) */
 html[data-a11y="high"][data-theme="dark"] .avatar-fallback { color: #000000; }

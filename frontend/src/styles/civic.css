@@ -166,7 +166,6 @@ a.card:hover, button.card:hover, .scenario-card:hover { background: #FFFFFF; bor
 .login-mark, .chat-empty-mark, .bubble-avatar {
   background-color: var(--accent); background-image: linear-gradient(#FFFFFF, #FFFFFF);
 }
-.sticky-ask { background: linear-gradient(to top, var(--civic-bg) 0%, var(--civic-bg) 60%, transparent 100%); }
 .breadcrumbs a, .text-link:hover, .source-link { color: var(--accent-hover); }
 .checklist-box input[type="checkbox"] { accent-color: var(--accent); }
 

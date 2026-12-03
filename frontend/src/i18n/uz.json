@@ -225,16 +225,16 @@
     "updated": "Yangilangan",
     "backToCatalog": "Katalogga qaytish",
     "documents": "Tayyorlanadigan hujjatlar",
-    "documentsEmpty": "Bu mavzu bo'yicha hujjatlar ro'yxati hali tuzilmagan — quyidagi yo'riqnoma va rasmiy manbani ko'ring.",
     "progress": "{{total}} tadan {{done}} tasi tayyor",
     "source": "Rasmiy manba",
-    "remind": "Kalendarga eslatma qo'shish",
+    "remind": "Eslatma qo'yish",
     "remindDate": "Eslatma sanasi",
     "remindSave": ".ics yuklab olish",
-    "breadcrumbHome": "Bosh sahifa",
     "audience": "Kim uchun",
     "listen": "Tinglash",
-    "stopListening": "To'xtatish"
+    "stopListening": "To'xtatish",
+    "showAll": "Hammasini ko'rsatish",
+    "notFoundOne": "Bunday mavzu yo'q"
   },
   "errors": {
     "network": "Tarmoq xatosi — backend ishlayaptimi?",
@@ -366,13 +366,8 @@
     "carriedQuestion": "Savolingiz saqlandi — kirgandan so'ng davom etamiz",
     "metaSource": "Manba",
     "metaUpdated": "Yangilangan",
-    "metaStatus": "Holat",
-    "metaStatusReview": "tekshiruvda",
-    "metaStatusVerified": "tasdiqlangan {{date}}",
-    "remindHelper": "Sanani tanlang",
     "notFoundTitle": "Sahifa topilmadi",
     "notFoundBody": "Manzil noto'g'ri yoki sahifa ko'chirilgan bo'lishi mumkin.",
-    "notFoundCatalog": "Katalogni ochish",
     "exportYou": "Siz",
     "exportBot": "GovBot",
     "searchShort": "Masalan: pasport",
@@ -392,7 +387,11 @@
     "serverWaking": "Server uyg'onmoqda — taxminan 30 soniya",
     "groupToday": "Bugun",
     "groupWeek": "Shu hafta",
-    "groupEarlier": "Avvalroq"
+    "groupEarlier": "Avvalroq",
+    "copyLink": "Havolani nusxalash",
+    "linkCopied": "Havola nusxalandi",
+    "metaVerifiedShort": "tekshirilgan {{date}}",
+    "metaUpdatedShort": "yangilangan {{date}}"
   },
   "palette": {
     "title": "Qidiruv",
