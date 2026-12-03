@@ -76,25 +76,6 @@
   .lp-ask-go { flex: 1; }
 }
 
-/* ---- Sample answer ---- */
-.lp-sample-wrap { max-width: 1120px; margin-inline: auto; padding: 8px 24px 40px; display: flex; justify-content: center; }
-.lp-sample {
-  position: relative; width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 12px; padding: 22px;
-  background: #FFFFFF; border-radius: 30px; box-shadow: 0 40px 90px rgba(29, 29, 31, 0.08);
-}
-.lp-sample-tag {
-  align-self: center; padding: 4px 12px; border-radius: 999px; background: var(--accent-tint); color: #075A62;
-  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-}
-.lp-bubble { font-size: 1rem; line-height: 1.45; }
-.lp-bubble-user {
-  align-self: flex-end; max-width: 80%; padding: 11px 15px; border-radius: 20px 20px 6px 20px;
-  background: var(--accent); color: #FFFFFF;
-}
-.lp-bubble-bot {
-  align-self: flex-start; max-width: 88%; display: flex; flex-direction: column; gap: 8px; padding: 12px 15px;
-  border-radius: 20px 20px 20px 6px; background: var(--bubble-bot); color: var(--civic-ink);
-}
 .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .lp-chip { padding: 6px 10px; border-radius: 999px; background: #FFFFFF; color: #075A62; font-size: 0.8125rem; font-weight: 600; }
 
@@ -278,6 +259,5 @@ a.lp-card { transition: box-shadow 0.2s ease, transform 0.2s ease; }
   .lp-card-tall { min-height: 0; gap: 16px; }
 }
 @media (max-width: 400px) {
-  .lp-wrap, .lp-hero, .lp-sample-wrap, .lp-closing, .lp-page-hero { padding-inline: 16px; }
-  .lp-sample { padding: 16px; }
+  .lp-wrap, .lp-hero, .lp-closing, .lp-page-hero { padding-inline: 16px; }
 }

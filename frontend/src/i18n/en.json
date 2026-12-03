@@ -312,9 +312,6 @@
     "brandSub": "Public services assistant",
     "service": "Public services information assistant",
     "note": "Based on official sources",
-    "hotline": "Support line 1242",
-    "a11y": "Low vision",
-    "a11yLabel": "Low vision mode",
     "trustSourcesTitle": "Official sources",
     "trustSourcesSub": "my.gov.uz · gov.uz · lex.uz",
     "trustScenariosTitle": "Ready-made scenarios",
@@ -378,7 +375,6 @@
     "notFoundCatalog": "Open the catalog",
     "exportYou": "You",
     "exportBot": "GovBot",
-    "a11yShort": "Vision",
     "searchShort": "E.g. passport",
     "docHome": "GovBot — public services assistant",
     "docCatalog": "Catalog — GovBot",
@@ -573,5 +569,10 @@
       "ready": "Ready? Ask your first question.",
       "ask": "Ask a question"
     }
+  },
+  "reading": {
+    "label": "Reading settings",
+    "contrast": "High contrast",
+    "plain": "Plain language"
   }
 }

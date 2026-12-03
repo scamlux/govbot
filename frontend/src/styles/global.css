@@ -559,14 +559,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
    so they follow both the accent and the light/dark surface automatically.
    =========================================================================== */
 
-/* ---- Accent presets (override the brand ramp; soft/tint/ring derive from it) ---- */
-:root[data-accent="teal"] { --brand:#0c6c8a; --brand-600:#0a586f; --brand-700:#073f51; }
-:root[data-accent="blue"] { --brand:#2f6fed; --brand-600:#2559c9; --brand-700:#1d449e; }
-:root[data-accent="violet"] { --brand:#7a5af0; --brand-600:#6544d6; --brand-700:#4f34ad; }
-:root[data-accent="green"] { --brand:#1f9d57; --brand-600:#178246; --brand-700:#106537; }
-:root[data-accent="rose"] { --brand:#e0518b; --brand-600:#c73f76; --brand-700:#a12e5d; }
-:root[data-accent="amber"] { --brand:#c47d16; --brand-600:#a86711; --brand-700:#7c4c0c; }
-
 /* ---- Dark theme: override neutrals only; brand handled by accent + color-mix ---- */
 :root[data-theme="dark"] {
   --bg:        #0f1720;
@@ -596,21 +588,6 @@ html[data-font="m"] { font-size: 106.25%; }
 html[data-font="l"] { font-size: 113%; }
 /* R5 — extra-large for low-vision readers. */
 html[data-font="xl"] { font-size: 125%; }
-
-/* ---- Chat background variants (applied to the message scroll area) ---- */
-[data-chat-bg="tile"] .chat-messages { background-image: var(--tile); background-size: 60px 60px; }
-[data-chat-bg="dots"] .chat-messages {
-  background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-[data-chat-bg="warm"] .chat-messages {
-  background-image: linear-gradient(160deg,
-    color-mix(in srgb, var(--gold) 10%, var(--bg)), var(--bg) 60%);
-}
-[data-chat-bg="cool"] .chat-messages {
-  background-image: linear-gradient(160deg,
-    color-mix(in srgb, var(--brand) 12%, var(--bg)), var(--bg) 60%);
-}
 
 /* ---- Profile & appearance controls ---- */
 .profile { max-width: var(--read); }

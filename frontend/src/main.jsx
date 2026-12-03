@@ -19,6 +19,7 @@ import "./styles/r6.css";
 import "./styles/clean.css";
 import "./styles/civic-pages.css";
 import "./styles/civic.css";
+import "./styles/design.css";
 
 // Round 4 — restore the low-vision mode before first paint.
 applyA11y(readA11y());

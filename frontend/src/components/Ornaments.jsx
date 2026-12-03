@@ -24,8 +24,7 @@ export function GirihFrieze() {
 export function HeroArch() {
   return (
     <svg className="lp-arch" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
-      <path d="M70 640 L70 330 C70 170 290 52 500 6 C710 52 930 170 930 330 L930 640" fill="#FFFFFF" stroke="#C9A55A" strokeWidth="1.4" />
-      <path d="M104 640 L104 338 C104 196 310 86 500 44 C690 86 896 196 896 338 L896 640" fill="none" stroke="#0A6E78" strokeOpacity="0.28" strokeWidth="1" />
+      <path d="M70 640 L70 330 C70 170 290 52 500 6 C710 52 930 170 930 330 L930 640" fill="none" stroke="#B98A2B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

@@ -73,7 +73,7 @@
   font-family: var(--font-sans);
 }
 /* default accent = state navy (still switchable in Profile) */
-:root[data-accent="teal"] { --brand: #0b1e3f; --brand-600: #1a3566; --brand-700: #0b1e3f; }
+:root[data-theme="light"] { --brand: #0b1e3f; --brand-600: #1a3566; --brand-700: #0b1e3f; }
 :root[data-theme="dark"] {
   --st-bg-dark: #091630;
   --st-bg-paper: #12161f;
@@ -104,7 +104,6 @@
   --shadow-sm: none;
   --shadow: none;
 }
-:root[data-theme="dark"][data-accent="teal"] { --brand: #7fc4e0; --brand-600: #a3d4ea; --brand-700: #cfe0ff; }
 @media (min-width: 768px) {
   :root { --st-gutter: 32px; --st-space: 96px; }
 }

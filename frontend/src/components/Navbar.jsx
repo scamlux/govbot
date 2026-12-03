@@ -3,9 +3,10 @@ import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
-import HeaderTools from "./HeaderTools";
+import ActionMenu from "./ActionMenu";
 import Icon from "./Icon";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ReadingMenu from "./ReadingMenu";
 
 /** Single white header: logo left, nav centre, utilities + actions right. */
 export default function Navbar({ onOpenSearch }) {
@@ -70,7 +71,7 @@ export default function Navbar({ onOpenSearch }) {
         </nav>
 
         <div className="nav-actions">
-          <HeaderTools />
+          <ReadingMenu />
           {onOpenSearch && (
             <button
               type="button"
@@ -85,25 +86,28 @@ export default function Navbar({ onOpenSearch }) {
             <LanguageSwitcher />
           </div>
           {user ? (
-            <div className="user-chip">
-              <Link to="/profile" className="avatar-link" aria-label={t("nav.profile")}>
-                {user.avatar_url ? (
-                  <img src={user.avatar_url} alt="" className="avatar" />
-                ) : (
-                  <span className="avatar avatar-fallback">
-                    {user.display_name?.[0]?.toUpperCase() ?? "U"}
-                  </span>
-                )}
-              </Link>
-              <button type="button" className="btn btn-ghost btn-sm nav-logout" onClick={handleLogout}>
-                {t("nav.logout")}
-              </button>
-            </div>
+            <ActionMenu
+              label={t("nav.profile")}
+              className="user-chip"
+              items={[
+                { id: "profile", label: t("nav.profile"), icon: "citizen", onSelect: () => navigate("/profile") },
+                { id: "logout", label: t("nav.logout"), onSelect: handleLogout },
+              ]}
+            >
+              {user.avatar_url ? (
+                <img src={user.avatar_url} alt="" className="avatar" />
+              ) : (
+                <span className="avatar avatar-fallback">
+                  {user.display_name?.[0]?.toUpperCase() ?? "U"}
+                </span>
+              )}
+            </ActionMenu>
           ) : (
             <Link to="/login" className="btn btn-primary btn-sm nav-cta">
               {t("nav.login")}
             </Link>
           )}
+
           <button
             type="button"
             className="nav-burger"

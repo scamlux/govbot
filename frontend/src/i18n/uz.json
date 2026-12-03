@@ -312,9 +312,6 @@
     "brandSub": "Davlat xizmatlari yordamchisi",
     "service": "Davlat xizmatlari bo'yicha ma'lumot yordamchisi",
     "note": "Rasmiy manbalar asosida",
-    "hotline": "Yordam liniyasi 1242",
-    "a11y": "Ko'zi ojizlar uchun",
-    "a11yLabel": "Ko'zi ojizlar uchun rejim",
     "trustSourcesTitle": "Rasmiy manbalar",
     "trustSourcesSub": "my.gov.uz · gov.uz · lex.uz",
     "trustScenariosTitle": "Tayyor stsenariylar",
@@ -378,7 +375,6 @@
     "notFoundCatalog": "Katalogni ochish",
     "exportYou": "Siz",
     "exportBot": "GovBot",
-    "a11yShort": "Ko'rish",
     "searchShort": "Masalan: pasport",
     "docHome": "GovBot — Davlat xizmatlari yordamchisi",
     "docCatalog": "Katalog — GovBot",
@@ -573,5 +569,10 @@
       "ready": "Tayyormisiz? Birinchi savolni bering.",
       "ask": "Savol berish"
     }
+  },
+  "reading": {
+    "label": "O'qish sozlamalari",
+    "contrast": "Yuqori kontrast",
+    "plain": "Oddiy til"
   }
 }
