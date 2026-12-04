@@ -365,24 +365,46 @@ admin update and before a restore, so restores are undoable.
 - **Scenario detail:** breadcrumbs, official source link, "verified on" badge
   (`verified_at`), documents checklist with local progress (C1/C2), `.ics` reminder on a
   user-chosen date (C4), sticky "Ask the AI".
-- **Landing:** direction D — pill eyebrow, H1 "Har bir savolga — aniq yo'l.", hero ask box (text + mic +
-  "So'rash" via `askAiTarget`), girih frieze + gold arch, sample answer, 6 audience cards, accessibility
-  block, 14-region band, 3 steps, closing CTA; "3 ta savol — ro'yxatsiz" only when `guest_chat`; no pricing.
+- **Design system (2026-12 redesign, `docs/research/ux-audit-2026-12.md`):** `styles/design.css` is
+  imported last and carries the tokens (`--ds-*`: #F5F6F8 page, white cards with a 1px #E3E6EA border and
+  20px radius, no shadows, accent #0A6E78, 17px/1.6 body, tight large headings, 180ms motion) plus the
+  `.ds-btn/.ds-card/.ds-chip/.ds-input/.ds-menu` primitives. Shared controls: `ActionMenu` («⋯», ARIA menu),
+  `ReadingMenu` («Aa»: font size, high contrast, plain language), `AskButton` (the single ask CTA: `cta.ask` +
+  `askAiTarget`). Icons only from `Icon.jsx`, no emoji in UI chrome, no `title=` tooltips. The old accent /
+  chat-background theming is gone; `ThemeContext` keeps only the font scale. `i18n/unused.test.js` fails on
+  locale keys no source file references.
+- **Landing:** H1 "Har bir savolga — aniq yo'l." under the gold arch, `AskBox` (textarea + mic when
+  SpeechRecognition exists + "So'rash", 4 example chips, "Ro'yxatdan o'tmasdan" when `guest_chat`, else a
+  sign-in link), catalog groups (7 category cards → `/scenarios#<slug>`), `AppDownloadCard`, footer.
+  Header: Katalog · So'rash · Bu qanday ishlaydi, «Aa», search, language segments, sign-in / avatar menu.
   **`/how`** (2026-12, replaces `/about` + `/guide`, which redirect to it): 3 steps with CSS phone mock-ups,
   "how an answer is made" in 4 stages, 4 principles, 4-row roadmap, `AppDownloadCard` (APK; hidden in
   standalone), one `cta.ask` button. Nav: Katalog, So'rash, Bu qanday ishlaydi (+ Admin). Footer: those three +
   Maxfiylik, help links (foreigners page per UI language), hotlines, Android link, one legal line `footer.legal`.
   **`/privacy`** is fully localized (`privacy.*`) and keeps a `privacy.draft` line until legal review.
-- **Chat:** guest mode (`<Chat guest />`, nothing stored), stop button (AbortController),
-  "simple language" toggle, read-aloud (Web Speech TTS, only when a voice exists for the
-  language), "answered in …" note when the reply language differs from the UI.
+- **Chat:** guest mode (`<Chat guest />`, nothing stored; one line above the composer + a "save your
+  history" card after the third guest question), composer = textarea + mic (if supported) + one send/stop
+  button (AbortController), no onboarding modal, one "new chat", conversation list grouped by date, header
+  «⋯» (export, delete). Under each answer: two visible actions ("Foydali / Foydali emas") + «⋯» (read aloud
+  when a voice exists, copy, share when `canShare()`, help), source chips with one link each, one quiet note
+  line (ungrounded / answered-in-language), related questions ≤ 2 after the first answer only. Plain
+  language is read from `govbot.plainLanguage` (set in ReadingMenu) on every send. `Chat.jsx` delegates to
+  `src/chat/*` (ConversationList, ChatHeader, Composer, MessageList, Notices, hooks).
+- **Catalog / topic (2026-12):** catalog grouped by category (`<section id={slug}>`, pills are anchors),
+  search in `?q=`, empty state offers `cta.ask`; topic page: crumbs "Katalog › Category", one meta line
+  (source host · verified/updated date), checklist only when present, actions row = `AskButton` + «⋯»
+  (share, copy link, remind → `.ics` / native notification). `/profile`: account (name), language segments
+  that apply at once, data export / delete, sign-out.
+- **Android app card:** `config/app.json` (version, size, SHA-256, release URL) feeds `AppDownloadCard`
+  (landing, `/how`, footer link); hidden when running standalone; iOS line when on iOS.
+  Release assets live on GitHub Releases (`v2.0.0` = `GovBot-2.0.apk`, 50 MB, Android 7+).
 - **Embeddable widget (D2):** `<script src="https://<site>/widget.js" data-lang="ru" async>`
   adds a floating button that opens `/embed` (guest chat, no site chrome) in an iframe.
   Always guest, even for signed-in visitors. Only `/embed` may be framed by other sites
   (`frame-ancestors *`); every other route sends `frame-ancestors 'self'` / `SAMEORIGIN`.
 - **Global:** Ctrl/⌘+K search palette (`CommandPalette.jsx`), footer, skip link,
   `/privacy` (draft pending legal review), `ConfirmDialog` replacing `window.confirm`,
-  accessible `Modal` (portal, focus trap, focus return), XL font size, Save-Data lite mode.
+  accessible `Modal` (portal, focus trap, focus return), font size s/m/l/xl via ReadingMenu, Save-Data lite mode.
 - **Admin:** side navigation + Overview (KPIs, stale scenarios, top gaps), scenario status
   workflow, revision history/restore, verified date, audience, checklist editor, Knowledge
   base tab.
