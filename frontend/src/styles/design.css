@@ -265,3 +265,8 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
 .ds-btn--primary.ds-btn--danger { background: var(--ds-danger); border-color: var(--ds-danger); color: #fff; }
 .profile-signout { display: flex; justify-content: center; padding-top: 8px; }
 .palette-label { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Chat empty state: brand mark drawn with the chat icon, not a background image */
+.chat-empty-mark { display: flex; align-items: center; justify-content: center; background-image: none; color: #fff; box-shadow: none; }
+/* APK button keeps its label on one line on narrow screens */
+.app-card .ds-btn { white-space: nowrap; }

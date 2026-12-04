@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import MessageBubble from "../components/MessageBubble";
 import RelatedQuestions from "../components/RelatedQuestions";
+import Icon from "../components/Icon";
 import Spinner from "../components/Spinner";
 
 const LANG_NAMES = { uz: "O'zbekcha", ru: "Русский", en: "English" };
@@ -49,7 +50,9 @@ export default function MessageList({
         <Spinner />
       ) : showEmpty ? (
         <div className="chat-empty">
-          <div className="chat-empty-mark" aria-hidden="true" />
+          <div className="chat-empty-mark" aria-hidden="true">
+            <Icon name="chat" size={34} />
+          </div>
           <h2>{t("chat.emptyTitle")}</h2>
           <p>{t("chat.emptySubtitle")}</p>
           <div className="suggestions">
