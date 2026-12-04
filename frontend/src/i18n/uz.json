@@ -152,7 +152,7 @@
     "password": "Parol",
     "fullName": "To'liq ism",
     "fullNamePlaceholder": "Ismingiz (ixtiyoriy)",
-    "passwordHint": "Kamida 8 ta belgi.",
+    "passwordHint": "Kamida 8 ta belgi, faqat raqamlar emas.",
     "loginButton": "Kirish",
     "registerButton": "Hisob yaratish",
     "signingIn": "Kirilmoqda…",
@@ -163,7 +163,10 @@
     "loginLink": "Kirish",
     "loginFailed": "Kirish amalga oshmadi. Qayta urinib ko'ring.",
     "registerFailed": "Ro'yxatdan o'tish amalga oshmadi. Qayta urinib ko'ring.",
-    "invalidCredentials": "Email yoki parol noto'g'ri."
+    "invalidCredentials": "Email yoki parol noto'g'ri.",
+    "networkError": "Internetga ulanib bo'lmadi. Aloqani tekshirib, qayta urinib ko'ring.",
+    "tooManyAttempts": "Urinishlar juda ko'p. Bir daqiqa kutib, qayta urinib ko'ring.",
+    "serverError": "Server hozir javob bermayapti — u uyg'onayotgan bo'lishi mumkin. Bir daqiqadan so'ng qayta urinib ko'ring."
   },
   "chat": {
     "newChat": "Yangi suhbat",

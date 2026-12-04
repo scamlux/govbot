@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
+import { describeAuthError } from "../auth/authErrors";
 import Icon from "../components/Icon";
 import PasswordField from "../components/PasswordField";
 import { peekPendingQuestion } from "../utils/pendingQuestion";
@@ -18,15 +19,24 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const from = location.state?.from?.pathname || "/chat";
   const prefill = location.state?.prefill;
   const hasPending = Boolean(prefill || peekPendingQuestion());
 
+  // Editing a field clears its stale error.
+  const edit = (setter, name) => (e) => {
+    setter(e.target.value);
+    if (fieldErrors[name]) setFieldErrors(({ [name]: _gone, ...rest }) => rest);
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return; // a double tap must not send the form twice
     setBusy(true);
     setError(null);
+    setFieldErrors({});
     try {
       await register({
         email: email.trim(),
@@ -36,11 +46,11 @@ export default function Register() {
       });
       navigate(from, { replace: true, state: prefill ? { prefill } : undefined });
     } catch (err) {
-      // DRF returns field errors: { email: [...] } / { password: [...] }.
-      const data = err?.response?.data;
-      const firstError =
-        data?.email?.[0] || data?.password?.[0] || data?.detail || t("auth.registerFailed");
-      setError(firstError);
+      // Field errors come back localized from the API ({ email: [...], password: [...] });
+      // network / throttling / server failures are mapped to our own copy.
+      const { fields, general } = describeAuthError(err, t, "register");
+      setFieldErrors(fields);
+      setError(general);
       setBusy(false);
     }
   };
@@ -66,10 +76,15 @@ export default function Register() {
             <input
               type="text"
               autoComplete="name"
+              maxLength={255}
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={edit(setFullName, "full_name")}
               placeholder={t("auth.fullNamePlaceholder")}
+              aria-invalid={fieldErrors.full_name ? true : undefined}
             />
+            {fieldErrors.full_name && (
+              <small className="field-error" role="alert">{fieldErrors.full_name}</small>
+            )}
           </label>
 
           <label className="field">
@@ -77,11 +92,20 @@ export default function Register() {
             <input
               type="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              inputMode="email"
               required
+              maxLength={254}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={edit(setEmail, "email")}
               placeholder="you@example.com"
+              aria-invalid={fieldErrors.email ? true : undefined}
             />
+            {fieldErrors.email && (
+              <small className="field-error" role="alert">{fieldErrors.email}</small>
+            )}
           </label>
 
           <PasswordField
@@ -90,7 +114,8 @@ export default function Register() {
             autoComplete="new-password"
             minLength={8}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={edit(setPassword, "password")}
+            error={fieldErrors.password}
           />
 
           {error && <p className="form-error" role="alert">{error}</p>}

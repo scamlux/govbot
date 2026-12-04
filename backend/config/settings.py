@@ -234,6 +234,8 @@ SIMPLE_JWT = {
     # two tabs racing a refresh share one call instead of revoking each other.
     "BLACKLIST_AFTER_ROTATION": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
+    # Record sign-ins so the admin "Users" table shows real last-login dates.
+    "UPDATE_LAST_LOGIN": True,
 }
 
 # ---------------------------------------------------------------------------

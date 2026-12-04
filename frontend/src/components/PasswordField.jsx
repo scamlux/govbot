@@ -4,9 +4,21 @@ import { useTranslation } from "react-i18next";
 import Icon from "./Icon";
 
 /** #20 — password input with an accessible show/hide toggle. */
-export default function PasswordField({ label, hint, value, onChange, autoComplete, minLength, required = true }) {
+export default function PasswordField({
+  label,
+  hint,
+  error,
+  value,
+  onChange,
+  autoComplete,
+  minLength,
+  required = true,
+}) {
   const { t } = useTranslation();
   const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(" ") || undefined;
   const [visible, setVisible] = useState(false);
   const toggleLabel = visible ? t("r6.hidePassword") : t("r6.showPassword");
 
@@ -23,6 +35,8 @@ export default function PasswordField({ label, hint, value, onChange, autoComple
           value={value}
           onChange={onChange}
           placeholder="••••••••"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
         />
         <button
           type="button"
@@ -34,7 +48,16 @@ export default function PasswordField({ label, hint, value, onChange, autoComple
           <Icon name={visible ? "eyeOff" : "eye"} size={20} />
         </button>
       </div>
-      {hint && <small className="field-hint">{hint}</small>}
+      {error && (
+        <small id={errorId} className="field-error" role="alert">
+          {error}
+        </small>
+      )}
+      {hint && (
+        <small id={hintId} className="field-hint">
+          {hint}
+        </small>
+      )}
     </div>
   );
 }

@@ -152,7 +152,7 @@
     "password": "Password",
     "fullName": "Full name",
     "fullNamePlaceholder": "Your name (optional)",
-    "passwordHint": "At least 8 characters.",
+    "passwordHint": "At least 8 characters, not only digits.",
     "loginButton": "Sign in",
     "registerButton": "Create account",
     "signingIn": "Signing in…",
@@ -163,7 +163,10 @@
     "loginLink": "Sign in",
     "loginFailed": "Sign-in failed. Please try again.",
     "registerFailed": "Registration failed. Please try again.",
-    "invalidCredentials": "Incorrect email or password."
+    "invalidCredentials": "Incorrect email or password.",
+    "networkError": "Can't reach the server. Check your connection and try again.",
+    "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+    "serverError": "The server isn't responding right now — it may be waking up. Please try again in a minute."
   },
   "chat": {
     "newChat": "New chat",
