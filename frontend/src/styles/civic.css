@@ -161,8 +161,6 @@ a.card:hover, button.card:hover, .scenario-card:hover { background: #FFFFFF; bor
 .seg { background: var(--surface-3); border: 0; border-radius: 14px; }
 .seg-btn { border-radius: 11px; color: #424245; }
 .seg-btn.active { background: #FFFFFF; color: var(--civic-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
-.swatch { border: 3px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); }
-.swatch.active { box-shadow: 0 0 0 2px var(--civic-ink); }
 .login-mark, .chat-empty-mark, .bubble-avatar {
   background-color: var(--accent); background-image: linear-gradient(#FFFFFF, #FFFFFF);
 }

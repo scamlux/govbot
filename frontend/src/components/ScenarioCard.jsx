@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import Icon from "./Icon";
 
 import { stripMarkdown } from "../utils/stripMarkdown";
 
@@ -13,7 +14,7 @@ export default function ScenarioCard({ scenario }) {
       {scenario.verified_at && (
         <div className="scenario-tags">
           <span className="verified-badge">
-            ✓ {t("trust.verified", { date: new Date(scenario.verified_at).toLocaleDateString(i18n.language) })}
+            <Icon name="check" size={14} /> {t("trust.verified", { date: new Date(scenario.verified_at).toLocaleDateString(i18n.language) })}
           </span>
         </div>
       )}

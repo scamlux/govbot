@@ -252,3 +252,16 @@ a.card:hover, button.card:hover, .scenario-card:hover { border-color: var(--ds-i
 .footer-col .help-links a { display: flex; align-items: center; justify-content: center; min-height: var(--ds-target); font-size: 0.95rem; font-weight: 400; color: var(--ds-muted); text-decoration: none; }
 .footer-col .help-links a:hover { color: var(--ds-accent-hover); text-decoration: underline; }
 @media (max-width: 719px) { .footer-cols--2 { grid-template-columns: 1fr; } }
+
+/* ---- Profile: three calm cards, one sign-out ---- */
+.page.profile { display: grid; gap: 20px; max-width: 720px; margin-inline: auto; }
+.page.profile > h1 { margin: 0 0 4px; }
+.profile-card { padding: 24px; display: grid; gap: 14px; }
+.profile-card h2 { font-size: 1.15rem; margin: 0; }
+.profile-form { display: grid; gap: 14px; }
+.profile-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.save-ok { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-accent); font-weight: 500; }
+.ds-btn--danger { color: var(--ds-danger); }
+.ds-btn--primary.ds-btn--danger { background: var(--ds-danger); border-color: var(--ds-danger); color: #fff; }
+.profile-signout { display: flex; justify-content: center; padding-top: 8px; }
+.palette-label { display: inline-flex; align-items: center; gap: 8px; }

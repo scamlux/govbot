@@ -62,7 +62,7 @@ html[data-a11y="high"] :is(a, button, input, select, textarea, summary, [tabinde
 /* ---- Controls >= 44px ---- */
 .btn-sm { min-height: 44px; }
 
-.fb-btn, .conv-del, .seg-btn, .nav-burger, .nav-search, .swatch { min-height: 44px; }
+.fb-btn, .conv-del, .seg-btn, .nav-burger, .nav-search { min-height: 44px; }
 .fb-btn, .conv-del { min-width: 44px; }
 .seg-btn { padding-inline: 16px; }
 
@@ -159,11 +159,9 @@ html[data-a11y="high"][data-theme="dark"] .notice { background: #000; color: #ff
 .profile label.field > span { text-align: left; }
 .profile .seg { align-self: center; max-width: 100%; }
 .profile .seg-wrap { justify-content: center; }
-.profile .swatch-row { justify-content: center; }
 .profile .profile-actions { justify-content: center; flex-wrap: wrap; }
 .profile .admin-card-head { justify-content: space-between; }
 .profile .profile-hint { text-align: center; }
-.profile .danger-zone { text-align: center; }
 .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 .btn-danger:hover { background: color-mix(in srgb, var(--danger) 85%, #000); }
 :root[data-theme="dark"] .btn-danger { background: #ff9d94; color: #2a0705; border-color: #ff9d94; }

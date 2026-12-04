@@ -609,15 +609,6 @@ html[data-font="xl"] { font-size: 125%; }
 .seg-btn:hover { color: var(--ink); }
 .seg-btn.active { background: var(--surface); color: var(--brand-700); box-shadow: var(--shadow-sm); }
 
-/* Accent colour swatches */
-.swatch-row { display: flex; gap: 0.7rem; flex-wrap: wrap; }
-.swatch {
-  width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0;
-  background: var(--sw); border: 2px solid var(--surface);
-  box-shadow: 0 0 0 1px var(--line); transition: transform 0.15s var(--ease-out), box-shadow 0.15s ease;
-}
-.swatch:hover { transform: translateY(-2px); }
-.swatch.active { box-shadow: 0 0 0 3px var(--sw); transform: translateY(-2px); }
 
 /* Avatar as a profile link */
 .avatar-link { display: inline-flex; border-radius: 50%; transition: transform 0.15s var(--ease-out); }

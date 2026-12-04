@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import Icon from "./Icon";
 
 import { scenariosApi } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
@@ -137,7 +138,10 @@ export default function CommandPalette({ open, onClose }) {
                 choose(o);
               }}
             >
-              <span>{o.kind === "ask" ? `💬 ${o.label}` : o.label}</span>
+              <span className="palette-label">
+                {o.kind === "ask" && <Icon name="chat" size={16} />}
+                {o.label}
+              </span>
               {o.hint && <small>{o.hint}</small>}
             </li>
           ))}
