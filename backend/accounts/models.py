@@ -18,13 +18,21 @@ class GovBotUserManager(UserManager):
     def _create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("Users must have an email address")
-        email = self.normalize_email(email)
+        email = self.normalize_email(email).strip().lower()
         user = self.model(email=email, **extra_fields)
         if password:
             user.set_password(password)
         else:
             user.set_unusable_password()
         user.save(using=self._db)
+        return user
+
+    def get_by_natural_key(self, email):
+        # Sign-in is case-insensitive: phone keyboards capitalise the first letter, and an
+        # account registered as "ali@gmail.com" must open with "Ali@gmail.com" too.
+        user = self.filter(email__iexact=(email or "").strip()).order_by("pk").first()
+        if user is None:
+            raise self.model.DoesNotExist
         return user
 
     def create_user(self, email, password=None, **extra_fields):
@@ -66,6 +74,12 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+    def save(self, *args, **kwargs):
+        # One spelling per address, whichever path created it (API, admin, shell).
+        if self.email:
+            self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
 
     @property
     def display_name(self):

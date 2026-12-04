@@ -157,7 +157,14 @@ admin update and before a restore, so restores are undoable.
 **Auth**
 - `POST /api/auth/register/` — body `{ email, password, full_name?, preferred_language? }`.
   Create the account, return `{ access, refresh, user }` (auto sign-in).
+  Validation errors keep the `{field: [message]}` shape but are localized uz/ru/en
+  (`accounts/messages.py`; language from `preferred_language`, then `Accept-Language`,
+  default `uz`). Password: ≥ 8 chars, not only digits, not a common password, not the
+  email name. Email is trimmed + lower-cased; `full_name: null` and `preferred_language`
+  like `ru-RU` are accepted (normalized). A double submit answers 400, never 500.
 - `POST /api/auth/login/` — body `{ email, password }`. Return `{ access, refresh, user }`.
+  Email match is case-insensitive (`User.objects.get_by_natural_key`); sign-up and sign-in
+  update `last_login` (SimpleJWT `UPDATE_LAST_LOGIN`).
 - `POST /api/auth/refresh/` — SimpleJWT refresh.
 - `GET  /api/auth/me/` — current user profile (auth required).
 - `PATCH /api/auth/me/` — update `preferred_language`, `full_name`.

@@ -1,3 +1,4 @@
+from django.contrib.auth.models import update_last_login
 from django.db.models import Count
 from django.utils import timezone
 from rest_framework import generics, status
@@ -15,6 +16,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from . import cookies
+from .messages import request_lang
 from .models import User
 from .serializers import (
     AdminUserSerializer,
@@ -37,10 +39,17 @@ class RegisterView(generics.CreateAPIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    def get_serializer_context(self):
+        # Field errors come back in the language the visitor is signing up in.
+        context = super().get_serializer_context()
+        context["lang"] = request_lang(self.request, self.request.data)
+        return context
+
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        update_last_login(None, user)  # registering signs the user in
         data = {**tokens_for_user(user), "user": UserSerializer(user).data}
         refresh = data.pop("refresh") if cookies.wants_cookie(request) else None
         response = Response(data, status=status.HTTP_201_CREATED)

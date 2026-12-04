@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
+import { describeAuthError } from "../auth/authErrors";
 import Icon from "../components/Icon";
 import PasswordField from "../components/PasswordField";
 import { peekPendingQuestion } from "../utils/pendingQuestion";
@@ -24,14 +25,14 @@ export default function Login() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
       await login(email.trim(), password);
       navigate(from, { replace: true, state: prefill ? { prefill } : undefined });
     } catch (err) {
-      const status = err?.response?.status;
-      setError(status === 401 ? t("auth.invalidCredentials") : t("auth.loginFailed"));
+      setError(describeAuthError(err, t, "login").general);
       setBusy(false);
     }
   };
@@ -57,6 +58,10 @@ export default function Login() {
             <input
               type="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              inputMode="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
