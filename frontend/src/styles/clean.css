@@ -179,7 +179,6 @@ a { color: var(--link); }
 .nav-drawer-extra { display: none; }
 
 @media (max-width: 1100px) {
-  .tool-hotline-num { display: none; }
   .nav-logout { display: none; }
 }
 @media (max-width: 960px) {
@@ -394,7 +393,6 @@ button.card { cursor: pointer; }
 .checklist-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; padding: 24px; }
 .checklist-box label, .checklist-box li > label { display: flex; align-items: center; gap: 12px; min-height: var(--tap); cursor: pointer; }
 .checklist-box input[type="checkbox"] { flex: none; width: 24px; height: 24px; min-height: 0; accent-color: var(--navy); }
-.sticky-ask { background: linear-gradient(to top, var(--bg) 0%, var(--bg) 60%, transparent 100%); }
 
 /* ---- 9. Auth, 404, profile, notices ---- */
 .login-card { max-width: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }

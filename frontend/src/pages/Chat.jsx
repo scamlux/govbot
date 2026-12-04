@@ -1,36 +1,31 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { chatApi, streamMessage, streamGuestMessage, fetchRelated } from "../api/endpoints";
+import { streamMessage, streamGuestMessage, fetchRelated } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
+import { describeChatError } from "../chat/chatErrors";
+import ChatHeader from "../chat/ChatHeader";
+import Composer from "../chat/Composer";
+import ConversationList from "../chat/ConversationList";
+import MessageList from "../chat/MessageList";
+import { DegradedBanner, GuestLine } from "../chat/Notices";
+import { useConversations } from "../chat/useConversations";
 import { useConfig } from "../config/ConfigContext";
-import { AiDisclaimer, AiOnboarding } from "../components/AiNotice";
 import { useConfirm } from "../components/ConfirmDialog";
-import MessageBubble from "../components/MessageBubble";
-import RelatedQuestions from "../components/RelatedQuestions";
-import Spinner from "../components/Spinner";
 import { useSpeechInput } from "../hooks/useSpeechInput";
-import Icon from "../components/Icon";
 import { hapticTap } from "../native/bridge";
 import { exportConversationMarkdown } from "../utils/exportConversation";
 import { takePendingQuestion } from "../utils/pendingQuestion";
+import { readPlain } from "../utils/plainLanguage";
 
 // S3 — mirror the server-side cap (CHAT_MAX_MESSAGE_CHARS) as a client hint.
 const MAX_CHARS = 4000;
 // B1 — how many prior turns a guest sends with each question (server caps at 10 too).
 const GUEST_HISTORY = 10;
-const PLAIN_KEY = "govbot.plainLanguage";
-
-const LANG_NAMES = { uz: "O'zbekcha", ru: "Русский", en: "English" };
-
-function readPlain() {
-  try {
-    return localStorage.getItem(PLAIN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
+// Guests see the "save your history" card once they asked this many questions.
+const GUEST_SAVE_CARD_AFTER = 3;
+const INPUT_MAX_HEIGHT = 160;
 
 /**
  * The chat page. Two modes share one UI:
@@ -49,20 +44,15 @@ export default function Chat({ guest = false, embedded = false }) {
   // signed-in session, even if the visitor is logged in on the GovBot site.
   const isGuest = guest && (embedded || !user);
 
-  const [conversations, setConversations] = useState([]);
-  const [activeId, setActiveId] = useState(null);
-  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [loadingConv, setLoadingConv] = useState(false);
   const [streamingText, setStreamingText] = useState(null);
   const [streamingSources, setStreamingSources] = useState([]);
   // R5 — related-question chips shown under the last assistant reply.
   const [relatedQuestions, setRelatedQuestions] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  // R5 — simple-language answers, remembered per browser.
-  const [plain, setPlain] = useState(readPlain);
-  // #1 — set when a streamed reply arrives flagged as a fallback (LLM unavailable).
+  // Set when a streamed reply is flagged as a fallback (LLM unavailable); cleared by the
+  // next live reply.
   const [degradedSeen, setDegradedSeen] = useState(false);
 
   const scrollRef = useRef(null);
@@ -70,29 +60,11 @@ export default function Chat({ guest = false, embedded = false }) {
   const prefillConsumed = useRef(false);
   // R5 — lets the user stop a reply mid-stream.
   const abortRef = useRef(null);
-  // Mirrors activeId so an in-flight stream can tell if the user switched away.
-  const activeIdRef = useRef(null);
-  useEffect(() => {
-    activeIdRef.current = activeId;
-  }, [activeId]);
-  // Id of a conversation we just created locally (first message of a new chat).
-  // The load effect must NOT refetch it — the server row is still empty at that
-  // moment, so fetching would overwrite the optimistic user message with [].
-  const justCreatedRef = useRef(null);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(PLAIN_KEY, plain ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
-  }, [plain]);
-
   const autoGrowInput = useCallback(() => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, INPUT_MAX_HEIGHT)}px`;
   }, []);
 
   const resetInputHeight = useCallback(() => {
@@ -106,49 +78,22 @@ export default function Chat({ guest = false, embedded = false }) {
     });
   }, []);
 
-  // Load conversation list on mount (signed-in only).
-  useEffect(() => {
-    if (isGuest) return;
-    chatApi
-      .conversations()
-      .then(({ data }) => setConversations(data))
-      .catch(() => setConversations([]));
-  }, [isGuest]);
-
-  // Load messages when the active conversation changes.
-  useEffect(() => {
-    if (isGuest) return;
-    if (!activeId) {
-      setMessages([]);
-      return;
-    }
-    if (justCreatedRef.current === activeId) {
-      justCreatedRef.current = null;
-      return;
-    }
-    let active = true;
-    setLoadingConv(true);
-    chatApi
-      .conversation(activeId)
-      .then(({ data }) => {
-        if (!active) return;
-        setMessages(data.messages);
-        scrollToBottom();
-      })
-      .catch(() => active && setMessages([]))
-      .finally(() => active && setLoadingConv(false));
-    return () => {
-      active = false;
-    };
-  }, [activeId, scrollToBottom, isGuest]);
+  const {
+    conversations,
+    activeId,
+    setActiveId,
+    activeIdRef,
+    messages,
+    setMessages,
+    loadingConv,
+    refreshConversations,
+    ensureConversation,
+    removeConversation,
+    submitFeedback,
+  } = useConversations({ isGuest, language: i18n.language, scrollToBottom });
 
   // Abort any in-flight stream when leaving the page.
   useEffect(() => () => abortRef.current?.abort(), []);
-
-  const refreshConversations = useCallback(() => {
-    if (isGuest) return;
-    chatApi.conversations().then(({ data }) => setConversations(data)).catch(() => {});
-  }, [isGuest]);
 
   const startNewChat = useCallback(() => {
     abortRef.current?.abort();
@@ -165,15 +110,6 @@ export default function Chat({ guest = false, embedded = false }) {
     setRelatedQuestions([]);
     setSidebarOpen(false);
   }, []);
-
-  const ensureConversation = useCallback(async () => {
-    if (activeId) return activeId;
-    const { data } = await chatApi.createConversation(i18n.language);
-    justCreatedRef.current = data.id;
-    setActiveId(data.id);
-    setConversations((prev) => [data, ...prev]);
-    return data.id;
-  }, [activeId, i18n.language]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -208,7 +144,8 @@ export default function Chat({ guest = false, embedded = false }) {
       let partial = "";
       const callbacks = {
         signal: controller.signal,
-        plain,
+        // Read per send: the ReadingMenu may have changed it since the last question.
+        plain: readPlain(),
         onDelta: (delta) => {
           if (activeIdRef.current !== convId && !isGuest) return;
           partial += delta;
@@ -242,6 +179,8 @@ export default function Chat({ guest = false, embedded = false }) {
           convId = await ensureConversation();
           result = await streamMessage(convId, content, i18n.language, callbacks);
         }
+        // A live reply ends the "AI unavailable" banner; a fallback reply keeps it.
+        setDegradedSeen(Boolean(result.degraded));
         if (isGuest || activeIdRef.current === convId) {
           commitAssistant({
             id: result.assistantMessageId ?? `a-${Date.now()}`,
@@ -276,7 +215,7 @@ export default function Chat({ guest = false, embedded = false }) {
             commitAssistant({
               id: `err-${Date.now()}`,
               kind: "error",
-              content: err?.status === 429 ? t("chat.rateLimited") : t("r6.errorBody"),
+              ...describeChatError(err, { t, isGuest }),
             });
           }
           setStreamingText(null);
@@ -295,7 +234,6 @@ export default function Chat({ guest = false, embedded = false }) {
       sending,
       messages,
       isGuest,
-      plain,
       ensureConversation,
       i18n.language,
       refreshConversations,
@@ -306,7 +244,7 @@ export default function Chat({ guest = false, embedded = false }) {
     ]
   );
 
-  // #1 — resend the last user question, replacing the failed / fallback reply.
+  // Resend the last user question, replacing a failed / fallback reply.
   const retryLast = useCallback(() => {
     if (sending) return;
     let idx = -1;
@@ -322,10 +260,10 @@ export default function Chat({ guest = false, embedded = false }) {
     send(messages[idx].content, base);
   }, [messages, send, sending]);
 
-  // Pre-fill from "Ask the AI about this" (scenario detail / search palette) — runs once.
+  // Pre-fill from "Ask AI about this" (scenario detail / search palette) — runs once.
   useEffect(() => {
     if (prefillConsumed.current) return;
-    // #10 — router state first, then the question saved before the login detour.
+    // Router state first, then a question saved before a login detour.
     const saved = takePendingQuestion();
     const prefill = location.state?.prefill || saved;
     if (prefill) {
@@ -337,32 +275,16 @@ export default function Chat({ guest = false, embedded = false }) {
   }, [location.state, autoGrowInput]);
 
   const deleteConversation = useCallback(
-    async (id, e) => {
-      e.stopPropagation();
+    async (id) => {
       if (!(await confirm({ message: t("chat.deleteConfirm"), danger: true }))) return;
-      await chatApi.deleteConversation(id).catch(() => {});
-      setConversations((prev) => prev.filter((c) => c.id !== id));
+      await removeConversation(id);
       if (id === activeId) startNewChat();
     },
-    [activeId, startNewChat, t, confirm]
+    [activeId, startNewChat, t, confirm, removeConversation]
   );
 
-  // A2 — rate an assistant reply; optimistically reflect it in local message state.
-  const submitFeedback = useCallback(async (messageId, rating, reason) => {
-    setMessages((prev) =>
-      prev.map((m) =>
-        m.id === messageId ? { ...m, feedback: { rating, reason: reason || "" } } : m
-      )
-    );
-    try {
-      await chatApi.feedback(messageId, rating, reason || "");
-    } catch {
-      /* keep the optimistic state; a transient failure shouldn't nag the user */
-    }
-  }, []);
-
-  // D2 — dictation into the input box (hidden when unsupported).
-  const { supported: voiceSupported, listening, toggle: toggleVoice } = useSpeechInput({
+  // D2 — dictation into the input box (mic hidden when unsupported).
+  const voice = useSpeechInput({
     lang: i18n.language,
     onResult: (text) => {
       setInput((prev) => (prev ? `${prev} ${text}` : text));
@@ -377,29 +299,16 @@ export default function Chat({ guest = false, embedded = false }) {
       title: activeConversation?.title || t("chat.newChat"),
       messages,
       sourcesLabel: t("chat.sources"),
-      youLabel: `${t("r6.exportYou")}`,
+      youLabel: t("r6.exportYou"),
       botLabel: t("r6.exportBot"),
     });
   }, [activeConversation, messages, t]);
 
-  const onSubmit = (e) => {
-    e.preventDefault();
-    send(input);
-  };
-
-  const onKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      send(input);
-    }
-  };
-
-  const showEmpty = messages.length === 0 && streamingText === null;
-  const canExport = messages.length > 0 && !sending;
-  const nearLimit = input.length > MAX_CHARS * 0.8;
   const activeTitle = isGuest
     ? t("chat.guestTitle")
-    : conversations.find((c) => c.id === activeId)?.title || t("chat.newChat");
+    : activeConversation?.title || t("chat.newChat");
+  const answerCount = messages.filter((m) => m.role === "assistant" && !m.kind).length;
+  const questionCount = messages.filter((m) => m.role === "user").length;
 
   return (
     <div
@@ -411,240 +320,70 @@ export default function Chat({ guest = false, embedded = false }) {
         .filter(Boolean)
         .join(" ")}
     >
-      <AiOnboarding />
       <div className="chat-shell">
-      {!isGuest && sidebarOpen && (
-        <div className="chat-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
-      )}
-      {!isGuest && (
-        <aside
-          className={sidebarOpen ? "chat-sidebar open" : "chat-sidebar"}
-          aria-label={t("chat.conversations")}
-        >
-          <button type="button" className="btn btn-primary btn-block" onClick={startNewChat}>
-            <Icon name="plus" size={18} /> {t("chat.newChat")}
-          </button>
-          <h2 className="sidebar-title">{t("chat.conversations")}</h2>
-          <ul className="conv-list">
-            {conversations.length === 0 && (
-              <li className="conv-empty">{t("chat.noConversations")}</li>
-            )}
-            {conversations.map((c) => (
-              <li key={c.id} className={c.id === activeId ? "conv-item active" : "conv-item"}>
-                <button
-                  type="button"
-                  className="conv-open"
-                  aria-current={c.id === activeId ? "true" : undefined}
-                  onClick={() => openConversation(c.id)}
-                >
-                  <span className="conv-title">{c.title || t("chat.newChat")}</span>
-                </button>
-                <button
-                  type="button"
-                  className="conv-del"
-                  aria-label={`${t("common.delete")}: ${c.title || t("chat.newChat")}`}
-                  onClick={(e) => deleteConversation(c.id, e)}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
-
-      <section className="chat-main" aria-labelledby="chat-heading">
-        <h1 id="chat-heading" className="visually-hidden">
-          {activeTitle}
-        </h1>
-        <div className="chat-toolbar">
-          {!isGuest && (
-            <button
-              type="button"
-              className="btn btn-outline btn-sm chat-sidebar-toggle"
-              aria-expanded={sidebarOpen}
-              aria-label={t("chat.conversations")}
-              onClick={() => setSidebarOpen(true)}
-            >
-              <Icon name="list" size={18} />
-              <span className="chat-toolbar-text">{t("chat.conversations")}</span>
-            </button>
-          )}
-          <span className="chat-toolbar-title">{activeTitle}</span>
-          <div className="chat-toolbar-actions">
-            {!isGuest && activeId && (
-              <button
-                type="button"
-                className="btn btn-outline btn-sm chat-toolbar-new"
-                onClick={startNewChat}
-                aria-label={t("chat.newChat")}
-              >
-                <Icon name="plus" size={18} />
-                <span className="chat-toolbar-text">{t("chat.newChat")}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={exportConversation}
-              disabled={!canExport}
-              aria-label={t("chat.export")}
-            >
-              <Icon name="download" size={18} />
-              <span className="chat-toolbar-text">{t("chat.export")}</span>
-            </button>
-          </div>
-        </div>
-
-        {(aiMode === "degraded" || degradedSeen) && (
-          <div className="notice notice-info chat-notice" role="status">
-            <Icon name="info" size={20} className="notice-icon" />
-            <span>{t("r6.degradedBanner")}</span>
-          </div>
+        {!isGuest && sidebarOpen && (
+          <div className="chat-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
+        )}
+        {!isGuest && (
+          <ConversationList
+            conversations={conversations}
+            activeId={activeId}
+            open={sidebarOpen}
+            onNew={startNewChat}
+            onOpen={openConversation}
+            onDelete={deleteConversation}
+          />
         )}
 
-        {isGuest && !embedded && (
-          <div className="guest-banner" role="note">
-            <span>{t("chat.guestNote")}</span>
-            <Link to="/login" state={{ from: { pathname: "/chat" } }} className="btn btn-outline btn-sm">
-              {t("chat.guestSignIn")}
-            </Link>
-          </div>
-        )}
+        <section className="chat-main" aria-labelledby="chat-heading">
+          <h1 id="chat-heading" className="visually-hidden">
+            {activeTitle}
+          </h1>
+          <ChatHeader
+            title={activeTitle}
+            isGuest={isGuest}
+            sidebarOpen={sidebarOpen}
+            canExport={messages.length > 0 && !sending}
+            canDelete={!isGuest && Boolean(activeId)}
+            onOpenSidebar={() => setSidebarOpen(true)}
+            onNew={startNewChat}
+            onExport={exportConversation}
+            onDelete={() => deleteConversation(activeId)}
+          />
 
-        <div
-          className="chat-messages"
-          ref={scrollRef}
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions"
-          aria-busy={sending}
-          tabIndex={0}
-        >
-          {loadingConv ? (
-            <Spinner />
-          ) : showEmpty ? (
-            <div className="chat-empty">
-              <div className="chat-empty-mark" aria-hidden="true" />
-              <h2>{t("chat.emptyTitle")}</h2>
-              <p>{t("chat.emptySubtitle")}</p>
-              <div className="suggestions">
-                {["suggestion1", "suggestion2", "suggestion3"].map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className="chip"
-                    onClick={() => send(t(`chat.${k}`))}
-                  >
-                    {t(`chat.${k}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="chat-column">
-              {messages.map((m, idx) => (
-                <MessageBubble
-                  key={m.id}
-                  role={m.role}
-                  content={m.content}
-                  sources={m.sources}
-                  language={m.language}
-                  uiLanguage={i18n.language}
-                  langNames={LANG_NAMES}
-                  messageId={typeof m.id === "number" ? m.id : undefined}
-                  feedback={m.feedback}
-                  onFeedback={submitFeedback}
-                  model={m.model}
-                  kind={m.kind}
-                  onRetry={
-                    m.kind && idx === messages.length - 1 && !sending ? retryLast : undefined
-                  }
-                />
-              ))}
-              {streamingText !== null && (
-                <MessageBubble
-                  role="assistant"
-                  content={streamingText}
-                  sources={streamingSources}
-                  pending
-                />
-              )}
-              {streamingText === null && !sending && (
-                <RelatedQuestions items={relatedQuestions} onPick={send} />
-              )}
-            </div>
-          )}
-        </div>
+          {(aiMode === "degraded" || degradedSeen) && <DegradedBanner />}
 
-        <div className="chat-composer">
-          <div className="chat-options">
-            <label className="toggle">
-              <input
-                type="checkbox"
-                checked={plain}
-                onChange={(e) => setPlain(e.target.checked)}
-              />
-              <span>{t("chat.plainLanguage")}</span>
-            </label>
-          </div>
-          <form className="chat-input-bar" onSubmit={onSubmit}>
-            <span className="lang-indicator">
-              {i18n.language.toUpperCase()}
-            </span>
-            <textarea
-              ref={inputRef}
-              className="chat-input"
-              rows={1}
-              maxLength={MAX_CHARS}
-              placeholder={t("chat.placeholder")}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                autoGrowInput();
-              }}
-              onKeyDown={onKeyDown}
-              aria-label={t("chat.placeholder")}
-            />
-            {nearLimit && (
-              <span className="char-counter" aria-live="polite">
-                {input.length}/{MAX_CHARS}
-              </span>
-            )}
-            {voiceSupported && (
-              <button
-                type="button"
-                className={listening ? "chat-mic listening" : "chat-mic"}
-                onClick={toggleVoice}
-                aria-label={t("chat.voiceInput")}
-                aria-pressed={listening}
-              >
-                🎤
-              </button>
-            )}
-            {sending ? (
-              <button
-                type="button"
-                className="chat-send chat-stop"
-                onClick={stop}
-                aria-label={t("chat.stopAnswer")}
-              >
-                ■
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="chat-send"
-                disabled={!input.trim()}
-                aria-label={t("common.send")}
-              >
-                ↑
-              </button>
-            )}
-          </form>
-          <AiDisclaimer />
-        </div>
-      </section>
+          <MessageList
+            scrollRef={scrollRef}
+            messages={messages}
+            loading={loadingConv}
+            sending={sending}
+            streamingText={streamingText}
+            streamingSources={streamingSources}
+            relatedQuestions={relatedQuestions}
+            relatedEnabled={answerCount === 1}
+            showGuestSaveCard={isGuest && !embedded && questionCount >= GUEST_SAVE_CARD_AFTER}
+            onSend={send}
+            onFeedback={submitFeedback}
+            onRetry={retryLast}
+          />
+
+          {isGuest && !embedded && <GuestLine />}
+
+          <Composer
+            input={input}
+            inputRef={inputRef}
+            maxChars={MAX_CHARS}
+            sending={sending}
+            voice={voice}
+            onChange={(value) => {
+              setInput(value);
+              autoGrowInput();
+            }}
+            onSubmit={() => send(input)}
+            onStop={stop}
+          />
+        </section>
       </div>
     </div>
   );

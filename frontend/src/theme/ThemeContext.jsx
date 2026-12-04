@@ -1,26 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 /**
- * Per-device appearance: accent colour, font scale and chat background. The site has one
- * theme (light "Samarqand × Paxta", styles/civic.css), so there is no theme switch. Persisted to localStorage and
- * applied as data-* attributes on <html>, which the CSS reads to swap tokens.
+ * Per-device reading preference: the font scale only. The site has one brand look (light
+ * "Samarqand × Paxta"), so there is no theme, accent or background switch. Persisted to
+ * localStorage and applied as `data-font` on <html>, which the CSS reads.
  */
 
-export const ACCENTS = ["teal", "blue", "violet", "green", "rose", "amber"];
 export const FONT_SCALES = ["s", "m", "l", "xl"];
-export const CHAT_BACKGROUNDS = ["plain", "tile", "dots", "warm", "cool"];
 
 const KEY = "govbot.appearance";
-const DEFAULTS = { accent: "teal", font: "m", chatBg: "plain" };
+const DEFAULTS = { font: "m" };
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-    return {
-      accent: ACCENTS.includes(saved.accent) ? saved.accent : DEFAULTS.accent,
-      font: FONT_SCALES.includes(saved.font) ? saved.font : DEFAULTS.font,
-      chatBg: CHAT_BACKGROUNDS.includes(saved.chatBg) ? saved.chatBg : DEFAULTS.chatBg,
-    };
+    return { font: FONT_SCALES.includes(saved.font) ? saved.font : DEFAULTS.font };
   } catch {
     return { ...DEFAULTS };
   }
@@ -31,17 +25,16 @@ const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const [appearance, setAppearance] = useState(load);
 
-  // Reflect appearance onto <html> for the CSS to key off, and persist.
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", "light");
-    root.setAttribute("data-accent", appearance.accent);
     root.setAttribute("data-font", appearance.font);
-    root.setAttribute("data-chat-bg", appearance.chatBg);
+    root.removeAttribute("data-accent");
+    root.removeAttribute("data-chat-bg");
     try {
       localStorage.setItem(KEY, JSON.stringify(appearance));
     } catch {
-      /* storage unavailable — appearance stays in-memory */
+      /* storage unavailable — preference stays in-memory */
     }
   }, [appearance]);
 

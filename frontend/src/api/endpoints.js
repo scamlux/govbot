@@ -163,6 +163,22 @@ async function readSseStream(resp, { onDelta, onMeta, onSources, onStatus }) {
 }
 
 /**
+ * Error for a failed stream request: carries the HTTP `status` and, when the server sent
+ * a JSON body (e.g. 402 plan limit), its localized `detail` for the UI to show.
+ */
+async function streamError(resp, label) {
+  const error = new Error(`${label} failed with status ${resp.status}`);
+  error.status = resp.status;
+  try {
+    const body = await resp.json();
+    if (typeof body?.detail === "string") error.detail = body.detail;
+  } catch {
+    /* no JSON body — the status alone decides the message */
+  }
+  return error;
+}
+
+/**
  * Stream an assistant reply via Server-Sent Events using fetch (axios can't stream
  * bodies in the browser). Calls callbacks as events arrive.
  *
@@ -202,11 +218,7 @@ export async function streamMessage(
     resp = await doFetch(access);
   }
 
-  if (!resp.ok || !resp.body) {
-    const error = new Error(`Stream failed with status ${resp.status}`);
-    error.status = resp.status;
-    throw error;
-  }
+  if (!resp.ok || !resp.body) throw await streamError(resp, "Stream");
   return readSseStream(resp, { onDelta, onMeta, onSources, onStatus });
 }
 
@@ -225,10 +237,6 @@ export async function streamGuestMessage(
     body: JSON.stringify({ content, language, plain, history }),
     signal,
   });
-  if (!resp.ok || !resp.body) {
-    const error = new Error(`Guest stream failed with status ${resp.status}`);
-    error.status = resp.status;
-    throw error;
-  }
+  if (!resp.ok || !resp.body) throw await streamError(resp, "Guest stream");
   return readSseStream(resp, { onDelta, onMeta, onSources, onStatus });
 }

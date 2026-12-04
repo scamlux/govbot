@@ -10,18 +10,11 @@
    accent text on #F5F6F8 >= 4.5:1; form borders #86868B >= 3:1.
    ========================================================================== */
 
-/* ---- 1. Accent presets (Profile picker). One pair per key; everything below reads --accent. ---- */
-:root,
-:root[data-accent="teal"]   { --accent: #0A6E78; --accent-hover: #075A62; --accent-tint: #E6F3F4; }
-:root[data-accent="blue"]   { --accent: #1F57C4; --accent-hover: #1D4AA8; --accent-tint: #E7EEFB; }
-:root[data-accent="violet"] { --accent: #6544D6; --accent-hover: #5536BB; --accent-tint: #EEEAFB; }
-:root[data-accent="green"]  { --accent: #15803D; --accent-hover: #116A32; --accent-tint: #E4F3EA; }
-:root[data-accent="rose"]   { --accent: #C0306C; --accent-hover: #A2275B; --accent-tint: #FAE8F0; }
-:root[data-accent="amber"]  { --accent: #955A0B; --accent-hover: #7C4A09; --accent-tint: #FBF0DE; }
+/* ---- 1. Brand accent (single look). Everything below reads --accent. ---- */
+:root   { --accent: #0A6E78; --accent-hover: #075A62; --accent-tint: #E6F3F4; }
 
-/* ---- 2. Tokens. `:root[data-accent]` ties with the older accent rules and wins by order. ---- */
+/* ---- 2. Tokens. ---- */
 :root,
-:root[data-accent],
 :root[data-theme="light"] {
   --civic-bg: #F5F6F8;
   --civic-card: #FFFFFF;
@@ -116,7 +109,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .brand-sq-a { stroke: var(--accent); }
 .brand-sq-b { stroke: var(--civic-gold-deep); }
 .nav-link { color: var(--civic-ink); border-radius: 999px; padding: 0 12px; font-weight: 500; white-space: nowrap; }
-@media (max-width: 1280px) { .tool-hotline-num { display: none; } }
 .nav-link:hover { background: rgba(0, 0, 0, 0.05); color: var(--civic-ink); }
 .nav-link.active { color: var(--accent-hover); background: var(--accent-tint); box-shadow: none; border-radius: 999px; font-weight: 600; }
 .tool-btn { border-radius: 999px; color: var(--ink-soft); }
@@ -169,12 +161,9 @@ a.card:hover, button.card:hover, .scenario-card:hover { background: #FFFFFF; bor
 .seg { background: var(--surface-3); border: 0; border-radius: 14px; }
 .seg-btn { border-radius: 11px; color: #424245; }
 .seg-btn.active { background: #FFFFFF; color: var(--civic-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
-.swatch { border: 3px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); }
-.swatch.active { box-shadow: 0 0 0 2px var(--civic-ink); }
 .login-mark, .chat-empty-mark, .bubble-avatar {
   background-color: var(--accent); background-image: linear-gradient(#FFFFFF, #FFFFFF);
 }
-.sticky-ask { background: linear-gradient(to top, var(--civic-bg) 0%, var(--civic-bg) 60%, transparent 100%); }
 .breadcrumbs a, .text-link:hover, .source-link { color: var(--accent-hover); }
 .checklist-box input[type="checkbox"] { accent-color: var(--accent); }
 
@@ -214,13 +203,12 @@ html[data-a11y="high"][data-theme] {
 }
 html[data-a11y="high"] .navbar { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-a11y="high"] .lp-orn, html[data-a11y="high"] .lp-frieze, html[data-a11y="high"] .lp-arch { display: none; }
-html[data-a11y="high"] .card, html[data-a11y="high"] .scenario-card, html[data-a11y="high"] .lp-card,
-html[data-a11y="high"] .lp-chip, html[data-a11y="high"] .lp-ask, html[data-a11y="high"] .lp-sample,
-html[data-a11y="high"] .lp-phone, html[data-a11y="high"] .lp-install { border: 2px solid #1D1D1F; }
-html[data-a11y="high"] .lp-eyebrow { border: 2px solid #1D1D1F; background: #FFFFFF; }
+html[data-a11y="high"] .card, html[data-a11y="high"] .scenario-card,
+html[data-a11y="high"] .lp-chip, html[data-a11y="high"] .lp-ask,
+html[data-a11y="high"] .lp-phone { border: 2px solid #1D1D1F; }
 html[data-a11y="high"] .lp-band, html[data-a11y="high"] .site-footer { border-block: 2px solid #1D1D1F; }
 html[data-a11y="high"] .nav-link.active { background: transparent; box-shadow: inset 0 -4px 0 var(--accent); }
-html[data-a11y="high"] .lp-muted, html[data-a11y="high"] .lp-lead, html[data-a11y="high"] .lp-card p { color: #3A3A3C; }
+html[data-a11y="high"] .lp-muted, html[data-a11y="high"] .lp-lead { color: #3A3A3C; }
 html[data-a11y="high"] .lang-btn.active, html[data-a11y="high"] .seg-btn.active { outline: 2px solid #1D1D1F; }
 
 /* ---- 11. Touch targets ---- */

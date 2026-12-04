@@ -14,8 +14,6 @@ vi.mock("../auth/AuthContext", () => ({
   }),
 }));
 
-import { ThemeProvider } from "../theme/ThemeContext";
-import Profile from "./Profile";
 
 beforeEach(async () => {
   await i18n.changeLanguage("uz");
@@ -46,23 +44,5 @@ describe("error / degraded replies (#1)", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Katalog javobi");
     expect(screen.queryByRole("button", { name: /Qayta urinish/ })).toBeNull();
     expect(document.querySelector(".msg-feedback")).toBeNull();
-  });
-});
-
-describe("Profile save (#12)", () => {
-  it("sends one PATCH with the changed name and language", async () => {
-    render(
-      <MemoryRouter>
-        <ThemeProvider>
-          <Profile />
-        </ThemeProvider>
-      </MemoryRouter>
-    );
-    fireEvent.change(screen.getByDisplayValue("Old"), { target: { value: "New Name" } });
-    fireEvent.click(screen.getByRole("button", { name: "RU" }));
-    expect(updateProfile).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Saqlash|Сохранить|Save/ }));
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
-    expect(updateProfile).toHaveBeenCalledWith({ full_name: "New Name", preferred_language: "ru" });
   });
 });

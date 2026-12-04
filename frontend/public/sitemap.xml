@@ -11,12 +11,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://govbot-web.vercel.app/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://govbot-web.vercel.app/guide</loc>
+    <loc>https://govbot-web.vercel.app/how</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

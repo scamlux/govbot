@@ -11,6 +11,33 @@ export const OFFICIAL_LINES = [
   { key: "portal", number: "1242" },
 ];
 
+export const PORTAL_URL = "https://my.gov.uz";
+
+/** The "for foreigners" page exists in uz / ru / en (checked 2026-12); follow the UI language. */
+export function foreignersUrl(language) {
+  const lang = ["uz", "ru", "en"].includes(language) ? language : "ru";
+  return `${PORTAL_URL}/${lang}/for-foreigners`;
+}
+
+/** Portal + foreigners links; shared by the footer and the full help block. */
+export function HelpLinks() {
+  const { t, i18n } = useTranslation();
+  return (
+    <ul className="help-links">
+      <li>
+        <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer">
+          {t("help.portalLink")}&nbsp;↗
+        </a>
+      </li>
+      <li>
+        <a href={foreignersUrl(i18n.language)} target="_blank" rel="noopener noreferrer">
+          {t("help.foreignersLink")}&nbsp;↗
+        </a>
+      </li>
+    </ul>
+  );
+}
+
 export default function HelpContacts({ compact = false, intro }) {
   const { t } = useTranslation();
   return (
@@ -26,20 +53,7 @@ export default function HelpContacts({ compact = false, intro }) {
           </li>
         ))}
       </ul>
-      {!compact && (
-        <ul className="help-links">
-          <li>
-            <a href="https://my.gov.uz" target="_blank" rel="noopener noreferrer">
-              {t("help.portalLink")}&nbsp;↗
-            </a>
-          </li>
-          <li>
-            <a href="https://my.gov.uz/ru/for-foreigners" target="_blank" rel="noopener noreferrer">
-              {t("help.foreignersLink")}&nbsp;↗
-            </a>
-          </li>
-        </ul>
-      )}
+      {!compact && <HelpLinks />}
     </div>
   );
 }

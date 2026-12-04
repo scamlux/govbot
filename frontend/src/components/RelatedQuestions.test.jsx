@@ -39,14 +39,18 @@ describe("RelatedQuestions", () => {
     expect(screen.queryByText("O'xshash savollar")).not.toBeInTheDocument();
   });
 
-  it("caps the rendered chips at 3", () => {
+  it("caps the rendered chips at 2", () => {
     const many = [
       { slug: "a", title: "A?" },
       { slug: "b", title: "B?" },
       { slug: "c", title: "C?" },
-      { slug: "d", title: "D?" },
     ];
     render(<RelatedQuestions items={many} onPick={() => {}} />);
-    expect(screen.getAllByRole("button")).toHaveLength(3);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+  });
+
+  it("renders nothing when disabled, even with items", () => {
+    const { container } = render(<RelatedQuestions items={items} enabled={false} onPick={() => {}} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

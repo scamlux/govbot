@@ -11,7 +11,7 @@ export default function NotFound() {
       <p className="muted notfound-body">{t("r6.notFoundBody")}</p>
       <div className="notfound-actions">
         <Link to="/" className="btn btn-primary">{t("nav.home")}</Link>
-        <Link to="/scenarios" className="btn btn-outline">{t("r6.notFoundCatalog")}</Link>
+        <Link to="/scenarios" className="btn btn-outline">{t("nav.scenarios")}</Link>
       </div>
     </div>
   );

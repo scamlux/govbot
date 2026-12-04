@@ -1,26 +1,25 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import AnswerActions from "./AnswerActions";
 import HelpContacts from "./HelpContacts";
 import Icon from "./Icon";
-import ShareButton from "./ShareButton";
-import { hapticTap } from "../native/bridge";
-import { useSpeechOutput } from "../hooks/useSpeechOutput";
+import SourceChips from "./SourceChips";
 
-// Canned replies that are not real answers — no "ungrounded" warning or TTS for them.
+// Canned replies that are not real answers — no "ungrounded" warning or actions for them.
 const NON_ANSWER_MODELS = new Set(["mock", "catalog", "fallback"]);
 
 /**
  * A single chat message.
  *
- * Assistant messages may additionally render:
- *  - source chips (B2) with their origin (catalog / knowledge base / web — A2);
- *  - an "ungrounded" note when no verified material backed the answer (A6);
- *  - a "read aloud" button (B4) when the browser has a voice for the language;
- *  - 👍/👎 feedback controls (A2) when the message is persisted (numeric id), and the
- *    official contact lines after a 👎 (C6 hand-off).
+ * A real assistant answer additionally renders:
+ *  - source chips (B2) with their origin (catalog / knowledge base / web);
+ *  - one quiet note line merging "answered in …" and "no verified material" (A6);
+ *  - two visible feedback buttons (A2, persisted messages only) and a "⋯" menu with
+ *    Read aloud (when a voice exists), Copy, Share (when available) and Help.
+ *    "Not helpful" also reveals the official contact lines (C6 hand-off).
+ * `actions` is an optional node rendered inside error/degraded notices (e.g. a sign-in button).
  */
 export default function MessageBubble({
   role,
@@ -36,10 +35,11 @@ export default function MessageBubble({
   model,
   kind,
   onRetry,
+  actions,
 }) {
   const { t, i18n } = useTranslation();
   const isUser = role === "user";
-  // #1 — error / degraded (fallback) replies are notices, not answers: no rating, no TTS.
+  // Error / degraded (fallback) replies are notices, not answers: no rating, no menu.
   const noticeKind = !isUser && !pending ? kind || (model === "fallback" ? "degraded" : null) : null;
   const canRate =
     !isUser &&
@@ -54,6 +54,7 @@ export default function MessageBubble({
   const answerLang = language || uiLanguage || i18n.language;
   const showAnsweredIn = !isUser && language && uiLanguage && language !== uiLanguage;
   const [rated, setRated] = useState(feedback?.rating ?? null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   if (noticeKind) {
     return (
@@ -69,12 +70,13 @@ export default function MessageBubble({
               <div className="notice-text markdown">
                 <ReactMarkdown>{content || ""}</ReactMarkdown>
               </div>
-              {hasSources && <Sources sources={sources} label={t("chat.sources")} />}
+              {hasSources && <SourceChips sources={sources} />}
               {typeof onRetry === "function" && (
                 <button type="button" className="btn btn-outline btn-sm notice-retry" onClick={onRetry}>
                   <Icon name="refresh" size={18} /> {t("r6.retry")}
                 </button>
               )}
+              {actions}
             </div>
           </div>
         </div>
@@ -82,24 +84,13 @@ export default function MessageBubble({
     );
   }
 
+  const showHandoff = (canRate && rated === "down") || helpOpen;
+
   return (
     <div className={isUser ? "bubble-row user" : "bubble-row assistant"}>
-      {!isUser && (
-        <div className="bubble-avatar" aria-hidden="true" />
-      )}
+      {!isUser && <div className="bubble-avatar" aria-hidden="true" />}
       <div className="bubble">
-        <div className="bubble-author">
-          {isUser ? t("chat.you") : t("chat.assistant")}
-          {isRealAnswer && <ReadAloud text={content} lang={answerLang} />}
-          {isRealAnswer && (
-            <ShareButton
-              compact
-              title="GovBot"
-              text={`${content}\n\n${t("native.shareSignature")}`}
-              url={window.location.origin}
-            />
-          )}
-        </div>
+        <div className="bubble-author">{isUser ? t("chat.you") : t("chat.assistant")}</div>
         {isUser ? (
           <p className="bubble-plain">{content}</p>
         ) : pending && !content ? (
@@ -111,179 +102,40 @@ export default function MessageBubble({
           </div>
         )}
 
-        {showAnsweredIn && (
-          <p className="answered-in">
-            {t("chat.answeredIn", { lang: langNames?.[language] || language })}
+        {(showAnsweredIn || showUngrounded) && (
+          <p className="answer-note">
+            {showAnsweredIn && (
+              <span>{t("chat.answeredIn", { lang: langNames?.[language] || language })}</span>
+            )}
+            {showAnsweredIn && showUngrounded && " · "}
+            {showUngrounded && <span>{t("trust.ungrounded")}</span>}
           </p>
         )}
-        {showUngrounded && <p className="ungrounded-note">{t("trust.ungrounded")}</p>}
-        {hasSources && <Sources sources={sources} label={t("chat.sources")} />}
-        {canRate && (
+        {hasSources && <SourceChips sources={sources} />}
+        {isRealAnswer && (
           <div className="bubble-footer">
-            <FeedbackBar
+            <AnswerActions
+              text={content}
+              lang={answerLang}
+              canRate={canRate}
               feedback={feedback}
               onFeedback={(rating, reason) => {
                 setRated(rating);
                 onFeedback(messageId, rating, reason);
               }}
+              onToggleHelp={() => setHelpOpen((open) => !open)}
             />
-            {rated === "down" && (
+            {showHandoff && (
               <div className="msg-handoff">
-                <HelpContacts compact intro={t("help.notHelpful")} />
+                <HelpContacts
+                  compact
+                  intro={canRate && rated === "down" ? t("help.notHelpful") : undefined}
+                />
               </div>
             )}
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-/** B4 — speak an answer with the browser's speech synthesis (hidden when unavailable). */
-function ReadAloud({ text, lang }) {
-  const { t } = useTranslation();
-  const { supported, speaking, speak, stop } = useSpeechOutput(lang);
-  if (!supported) return null;
-  return (
-    <span className="msg-tools">
-      <button
-        type="button"
-        className="fb-btn"
-        onClick={() => (speaking ? stop() : speak(text))}
-        aria-pressed={speaking}
-        aria-label={speaking ? t("chat.stopReading") : t("chat.readAloud")}
-      >
-        {speaking ? "■" : "🔊"}
-      </button>
-    </span>
-  );
-}
-
-function Sources({ sources, label }) {
-  return (
-    <div className="msg-sources">
-      <span className="msg-sources-label">{label}</span>
-      <div className="msg-sources-chips">
-        {sources.map((s, i) => (
-          <SourceChip
-            key={`${s.type || "scenario"}-${s.slug || s.source_url || s.url || i}`}
-            source={s}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * A single citation chip. Renders by source type:
- *  - scenario (or legacy, no type): internal link to /scenarios/{slug} + external ↗;
- *  - kb: external link to the official source only (KB chunks have no catalog slug);
- *  - web (C3): external link + a "live search" badge.
- */
-const ORIGIN_KEYS = { scenario: "trust.originCatalog", kb: "trust.originKb", web: "trust.originWeb" };
-
-function SourceChip({ source }) {
-  const { t } = useTranslation();
-  const type = source.type || "scenario";
-  const title = source.title || source.slug || source.source_url || source.url || "";
-  // A2 — say where a citation comes from; web results are visibly not curated.
-  const origin =
-    type !== "web" && ORIGIN_KEYS[type] ? (
-      <span className={`source-chip-origin origin-${type}`}>{t(ORIGIN_KEYS[type])}</span>
-    ) : null;
-
-  if (type === "scenario" && source.slug) {
-    return (
-      <span className="source-chip">
-        {origin}
-        <Link className="source-chip-link" to={`/scenarios/${source.slug}`}>
-          {title}
-        </Link>
-        {source.source_url && (
-          <a
-            className="source-chip-ext"
-            href={source.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("chat.officialSourceLabel", { title })}
-          >
-            ↗
-          </a>
-        )}
-      </span>
-    );
-  }
-
-  const href = source.source_url || source.url;
-  return (
-    <span className="source-chip">
-      {origin}
-      {href ? (
-        <a className="source-chip-link" href={href} target="_blank" rel="noopener noreferrer">
-          {title}
-        </a>
-      ) : (
-        <span className="source-chip-link">{title}</span>
-      )}
-      {type === "web" && <span className="source-chip-badge">{t("chat.liveBadge")}</span>}
-    </span>
-  );
-}
-
-function FeedbackBar({ feedback, onFeedback }) {
-  const { t } = useTranslation();
-  const [rating, setRating] = useState(feedback?.rating ?? null);
-  const [showReason, setShowReason] = useState(false);
-  const [reason, setReason] = useState(feedback?.reason ?? "");
-
-  const rate = (value) => {
-    hapticTap();
-    setRating(value);
-    setShowReason(value === "down");
-    onFeedback(value, value === "down" ? reason : "");
-  };
-
-  const submitReason = () => {
-    setShowReason(false);
-    onFeedback("down", reason);
-  };
-
-  return (
-    <div className="msg-feedback">
-      <button
-        type="button"
-        className={rating === "up" ? "fb-btn active" : "fb-btn"}
-        aria-pressed={rating === "up"}
-        aria-label={t("chat.feedbackUp")}
-        onClick={() => rate("up")}
-      >
-        👍
-      </button>
-      <button
-        type="button"
-        className={rating === "down" ? "fb-btn active" : "fb-btn"}
-        aria-pressed={rating === "down"}
-        aria-label={t("chat.feedbackDown")}
-        onClick={() => rate("down")}
-      >
-        👎
-      </button>
-      {showReason && (
-        <div className="fb-reason">
-          <textarea
-            rows={3}
-            value={reason}
-            maxLength={500}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder={t("chat.feedbackReasonPlaceholder")}
-            aria-label={t("chat.feedbackReasonPlaceholder")}
-          />
-          <button type="button" className="btn btn-primary btn-sm" onClick={submitReason}>
-            {t("common.send")}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

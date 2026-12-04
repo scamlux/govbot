@@ -43,3 +43,23 @@ updates must be signed with the same key.
 ## iOS
 
 Needs Xcode on macOS and an Apple Developer account: `npx cap add ios`, then build in Xcode.
+
+## Публикация APK
+
+- APK раздаётся через GitHub Releases репозитория `scamlux/govbot`. Текущий релиз — тег
+  **`v2.0.0`**, файл `GovBot-2.0.apk`
+  (`https://github.com/scamlux/govbot/releases/download/v2.0.0/GovBot-2.0.apk`).
+- Метаданные релиза для сайта лежат в **`frontend/src/config/app.json`** (`version`,
+  `versionCode`, `sizeMb`, `minAndroid`, `sha256`, `url`, `releasedAt`). Карточка
+  «GovBot для Android» (`frontend/src/components/AppDownloadCard.jsx`) и ссылка в футере
+  читают только этот файл — ничего больше править не нужно.
+- Контрольная сумма считается локально и переносится в `app.json`:
+
+  ```bash
+  shasum -a 256 android/app/build/outputs/apk/release/app-release.apk
+  ```
+
+- Новый релиз: собрать APK (`npm run apk`), создать релиз с новым тегом (`gh release create
+  vX.Y.Z <apk> --title "GovBot X.Y.Z (Android)" --notes-file <notes>`), проверить, что
+  download-URL отдаёт файл, затем обновить `app.json` (версия, размер, SHA-256, URL, дата)
+  одним коммитом.

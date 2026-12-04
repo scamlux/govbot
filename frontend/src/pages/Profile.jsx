@@ -1,51 +1,40 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { authApi } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
+import Icon from "../components/Icon";
 import Modal from "../components/Modal";
-import { useTheme, ACCENTS, FONT_SCALES, CHAT_BACKGROUNDS } from "../theme/ThemeContext";
+import PasswordField from "../components/PasswordField";
 import { SUPPORTED_LANGUAGES } from "../i18n";
 
-// Kept in sync with the accents in styles/civic.css. Every value carries white button text at
-// >= 4.5:1 and reads as text on the #F5F6F8 page. "teal" is the legacy storage key of the
-// default accent ("Samarqand" turquoise).
-const ACCENT_HEX = {
-  teal: "#0A6E78",
-  blue: "#1F57C4",
-  violet: "#6544D6",
-  green: "#15803D",
-  rose: "#C0306C",
-  amber: "#955A0B",
-};
-
-// R1 — screen readers announce a colour name, not the internal key.
-const ACCENT_NAMES = {
-  uz: { teal: "Firuza", blue: "Ko'k", violet: "Binafsha", green: "Yashil", rose: "Pushti", amber: "Qahrabo" },
-  ru: { teal: "Бирюзовый", blue: "Синий", violet: "Фиолетовый", green: "Зелёный", rose: "Розовый", amber: "Янтарный" },
-  en: { teal: "Turquoise", blue: "Blue", violet: "Violet", green: "Green", rose: "Rose", amber: "Amber" },
-};
-
-/** F3 — download my data / delete my account. */
-function PrivacySection() {
+/** Download my data / delete my account (F3). */
+function DataSection() {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [exportError, setExportError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const exportData = async () => {
-    const { data } = await authApi.exportData();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "govbot-my-data.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    setExportError("");
+    try {
+      const { data } = await authApi.exportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "govbot-my-data.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError(t("errors.exportFailed"));
+    }
   };
 
   const deleteAccount = async () => {
@@ -61,31 +50,31 @@ function PrivacySection() {
   };
 
   return (
-    <section className="admin-card danger-zone" aria-labelledby="privacy-title">
-      <div className="admin-card-head">
-        <h2 id="privacy-title">{t("profile.privacy")}</h2>
-      </div>
-      <p className="muted">{t("profile.privacyHint")}</p>
+    <section className="ds-card profile-card" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">{t("profile.privacy")}</h2>
+      <p className="ds-note">{t("profile.privacyHint")}</p>
       <div className="profile-actions">
-        <button type="button" className="btn btn-outline" onClick={exportData}>
-          ⬇ {t("profile.export")}
+        <button type="button" className="ds-btn ds-btn--ghost" onClick={exportData}>
+          <Icon name="download" size={18} />
+          {t("profile.export")}
         </button>
-        <button type="button" className="btn btn-danger-outline" onClick={() => setConfirming(true)}>
+        <button type="button" className="ds-btn ds-btn--ghost ds-btn--danger" onClick={() => setConfirming(true)}>
           {t("profile.deleteAccount")}
         </button>
       </div>
+      {exportError && <p className="form-error" role="alert">{exportError}</p>}
       {confirming && (
         <Modal
           title={t("profile.deleteConfirmTitle")}
           onClose={() => setConfirming(false)}
           footer={
             <>
-              <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}>
+              <button type="button" className="ds-btn ds-btn--ghost" onClick={() => setConfirming(false)}>
                 {t("common.cancel")}
               </button>
               <button
                 type="button"
-                className="btn btn-danger"
+                className="ds-btn ds-btn--primary ds-btn--danger"
                 disabled={!password || busy}
                 onClick={deleteAccount}
               >
@@ -95,15 +84,12 @@ function PrivacySection() {
           }
         >
           <p>{t("profile.deleteConfirmBody")}</p>
-          <label className="field">
-            <span>{t("auth.password")}</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
+          <PasswordField
+            label={t("auth.password")}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+          />
           {error && <p className="form-error" role="alert">{error}</p>}
         </Modal>
       )}
@@ -113,29 +99,22 @@ function PrivacySection() {
 
 export default function Profile() {
   const { t, i18n } = useTranslation();
-  const { user, updateProfile } = useAuth();
-  const theme = useTheme();
-  const accentNames = ACCENT_NAMES[i18n.language] || ACCENT_NAMES.en;
+  const navigate = useNavigate();
+  const { user, updateProfile, updatePreferredLanguage, logout } = useAuth();
 
   const [fullName, setFullName] = useState(user?.full_name || "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
-  // #12 — language is applied locally at once but persisted together with the name in ONE PATCH.
-  const [pendingLang, setPendingLang] = useState(null);
-
-  const saveAccount = async (e) => {
+  const saveName = async (e) => {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
     setError("");
     try {
-      const patch = {};
-      if (fullName.trim() !== (user?.full_name || "")) patch.full_name = fullName.trim();
-      if (pendingLang && pendingLang !== user?.preferred_language) patch.preferred_language = pendingLang;
-      if (Object.keys(patch).length > 0) await updateProfile(patch);
-      setPendingLang(null);
+      const next = fullName.trim();
+      if (next !== (user?.full_name || "")) await updateProfile({ full_name: next });
       setSaved(true);
     } catch {
       setError(t("errors.generic"));
@@ -144,31 +123,33 @@ export default function Profile() {
     }
   };
 
+  // Language applies at once, locally and on the profile. No separate save step.
   const changeLanguage = (code) => {
+    if (code === i18n.language) return;
     i18n.changeLanguage(code);
-    setPendingLang(code);
-    setSaved(false);
+    updatePreferredLanguage?.(code);
+  };
+
+  const signOut = () => {
+    logout();
+    navigate("/", { replace: true });
   };
 
   return (
     <div className="page profile">
-      <div className="section-head">
-        <h1>{t("profile.title")}</h1>
-      </div>
+      <h1 className="ds-h2">{t("profile.title")}</h1>
 
-      {/* ---- Account ---- */}
-      <section className="admin-card">
-        <div className="admin-card-head">
-          <h2>{t("profile.account")}</h2>
-        </div>
-        <form className="profile-form" onSubmit={saveAccount}>
+      <section className="ds-card profile-card" aria-labelledby="account-title">
+        <h2 id="account-title">{t("profile.account")}</h2>
+        <form className="profile-form" onSubmit={saveName}>
           <label className="field">
             <span>{t("profile.email")}</span>
-            <input type="email" value={user?.email || ""} disabled />
+            <input className="ds-input" type="email" value={user?.email || ""} disabled />
           </label>
           <label className="field">
             <span>{t("profile.name")}</span>
             <input
+              className="ds-input"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -176,95 +157,45 @@ export default function Profile() {
               maxLength={120}
             />
           </label>
-          <div className="field">
-            <span>{t("profile.language")}</span>
-            <div className="seg">
-              {SUPPORTED_LANGUAGES.map((l) => (
-                <button
-                  type="button"
-                  key={l.code}
-                  className={i18n.language === l.code ? "seg-btn active" : "seg-btn"}
-                  aria-pressed={i18n.language === l.code}
-                  onClick={() => changeLanguage(l.code)}
-                >
-                  {l.short}
-                </button>
-              ))}
-            </div>
-          </div>
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
           <div className="profile-actions">
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <button type="submit" className="ds-btn ds-btn--primary" disabled={saving}>
               {saving ? t("common.loading") : t("profile.save")}
             </button>
-            {saved && <span className="save-ok">✓ {t("profile.saved")}</span>}
+            {saved && (
+              <span className="save-ok">
+                <Icon name="check" size={16} />
+                {t("profile.saved")}
+              </span>
+            )}
           </div>
         </form>
       </section>
 
-      {/* ---- Appearance (Telegram-style) ---- */}
-      <section className="admin-card">
-        <div className="admin-card-head">
-          <h2>{t("profile.appearance")}</h2>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={theme.reset}>
-            {t("profile.reset")}
-          </button>
+      <section className="ds-card profile-card" aria-labelledby="language-title">
+        <h2 id="language-title">{t("profile.language")}</h2>
+        <div className="seg" role="group" aria-labelledby="language-title">
+          {SUPPORTED_LANGUAGES.map((l) => (
+            <button
+              type="button"
+              key={l.code}
+              className={i18n.language === l.code ? "seg-btn active" : "seg-btn"}
+              aria-pressed={i18n.language === l.code}
+              onClick={() => changeLanguage(l.code)}
+            >
+              {l.label}
+            </button>
+          ))}
         </div>
-
-        <div className="field">
-          <span>{t("profile.accent")}</span>
-          <div className="swatch-row">
-            {ACCENTS.map((a) => (
-              <button
-                type="button"
-                key={a}
-                className={theme.accent === a ? "swatch active" : "swatch"}
-                style={{ "--sw": ACCENT_HEX[a] }}
-                aria-label={accentNames[a]}
-                aria-pressed={theme.accent === a}
-                onClick={() => theme.set({ accent: a })}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="field">
-          <span>{t("profile.fontSize")}</span>
-          <div className="seg">
-            {FONT_SCALES.map((f) => (
-              <button
-                type="button"
-                key={f}
-                className={theme.font === f ? "seg-btn active" : "seg-btn"}
-                aria-pressed={theme.font === f}
-                onClick={() => theme.set({ font: f })}
-              >
-                {t(`profile.font_${f}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="field">
-          <span>{t("profile.chatBg")}</span>
-          <div className="seg seg-wrap">
-            {CHAT_BACKGROUNDS.map((b) => (
-              <button
-                type="button"
-                key={b}
-                className={theme.chatBg === b ? "seg-btn active" : "seg-btn"}
-                aria-pressed={theme.chatBg === b}
-                onClick={() => theme.set({ chatBg: b })}
-              >
-                {t(`profile.bg_${b}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
       </section>
 
-      <PrivacySection />
+      <DataSection />
+
+      <div className="profile-signout">
+        <button type="button" className="ds-btn ds-btn--ghost" onClick={signOut}>
+          {t("nav.logout")}
+        </button>
+      </div>
     </div>
   );
 }
