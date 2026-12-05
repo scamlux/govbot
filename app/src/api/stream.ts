@@ -11,6 +11,13 @@ import { REQUEST_TIMEOUT_MS } from "./transport";
 /** Longest silence tolerated between two SSE chunks (the LLM may think, but not this long). */
 export const STREAM_IDLE_MS = 60_000;
 
+/**
+ * DRF negotiates the renderer from `Accept` *before* authentication and has no SSE
+ * renderer, so a bare `text/event-stream` is answered 406 for every turn (2.0.0 bug).
+ * The `*\/*` fallback lets negotiation pass; the view sets the real content type itself.
+ */
+export const STREAM_ACCEPT = "text/event-stream, */*;q=0.8";
+
 export interface StreamOptions extends StreamHandlers {
   plain?: boolean;
   /** Abort to implement the "stop" button. */
@@ -46,7 +53,7 @@ async function post(
   try {
     return await streamingFetch(buildUrl(path), {
       method: "POST",
-      headers: { ...buildHeaders(access, true), Accept: "text/event-stream" },
+      headers: { ...buildHeaders(access, true), Accept: STREAM_ACCEPT },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
