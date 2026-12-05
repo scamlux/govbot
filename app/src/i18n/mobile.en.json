@@ -62,6 +62,8 @@
   "chat": {
     "signInPrompt": "Sign in to keep your chat history.",
     "guestTry": "Ask as a guest",
+    "guestNote": "You're chatting as a guest. Nothing is saved — sign in to keep your conversations.",
+    "guestSignIn": "Sign in to save",
     "newConversation": "New chat",
     "stop": "Stop",
     "simpleLanguage": "Simple language",

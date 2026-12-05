@@ -106,3 +106,28 @@ describe("error mapping", () => {
     expect(error).not.toBeInstanceOf(PlanLimitError);
   });
 });
+
+describe("transport guards", () => {
+  it("reports an HTML interstitial on a 200 as a bad_body ApiError, not a SyntaxError", async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => "<html>Render is waking up</html>" } as unknown as Response);
+    await expect(request("/config/", { anonymous: true })).rejects.toMatchObject({ code: "bad_body", status: 200 });
+  });
+
+  it("gives up on a request that never answers and reports it as a timeout", async () => {
+    jest.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+          }),
+      );
+      const pending = request("/config/", { anonymous: true, timeoutMs: 1000 });
+      const outcome = expect(pending).rejects.toMatchObject({ code: "timeout", status: 0 });
+      await jest.advanceTimersByTimeAsync(1001);
+      await outcome;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
