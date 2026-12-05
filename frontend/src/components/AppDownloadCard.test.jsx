@@ -26,7 +26,7 @@ describe("AppDownloadCard", () => {
     expect(screen.getByRole("heading", { name: "GovBot for Android" })).toBeInTheDocument();
     expect(screen.getByText(/Questions, catalog and reminders on your phone/)).toBeInTheDocument();
 
-    const link = screen.getByRole("link", { name: /Download APK · 2\.0 · 50 MB/ });
+    const link = screen.getByRole("link", { name: /Download APK · 2\.0 · 77 MB/ });
     expect(link).toHaveAttribute("href", app.android.url);
     expect(link).toHaveAttribute("download");
     expect(link).toHaveAttribute("rel", "noopener");
@@ -64,6 +64,6 @@ describe("AppDownloadCard", () => {
     await act(() => i18n.changeLanguage("uz"));
     render(<AppDownloadCard />);
     expect(screen.getByRole("heading", { name: "GovBot Android uchun" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /APK yuklab olish · 2\.0 · 50 MB/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /APK yuklab olish · 2\.0 · 77 MB/ })).toBeInTheDocument();
   });
 });
