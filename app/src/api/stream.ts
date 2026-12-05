@@ -6,6 +6,10 @@ import { buildHeaders, buildUrl } from "./http";
 import { refreshAccessToken } from "./refresh";
 import { createSseParser, type StreamHandlers, type StreamResult } from "./sse";
 import { tokenStore } from "./tokens";
+import { REQUEST_TIMEOUT_MS } from "./transport";
+
+/** Longest silence tolerated between two SSE chunks (the LLM may think, but not this long). */
+export const STREAM_IDLE_MS = 60_000;
 
 export interface StreamOptions extends StreamHandlers {
   plain?: boolean;
@@ -20,23 +24,49 @@ export interface GuestTurn {
 
 type StreamResponse = Awaited<ReturnType<typeof streamingFetch>>;
 
+/**
+ * Open the stream. The connect deadline covers headers only; once the body starts the
+ * caller's own signal still aborts it (stop button, screen unmount).
+ */
 async function post(
   path: string,
   body: unknown,
   access: string | null,
   signal?: AbortSignal,
 ): Promise<StreamResponse> {
+  const controller = new AbortController();
+  const forward = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", forward);
+  let expired = false;
+  const deadline = setTimeout(() => {
+    expired = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
   try {
     return await streamingFetch(buildUrl(path), {
       method: "POST",
       headers: { ...buildHeaders(access, true), Accept: "text/event-stream" },
       body: JSON.stringify(body),
-      signal,
+      signal: controller.signal,
     });
   } catch (error) {
+    if (expired) throw new ApiError(0, "timeout", "Request timed out");
     if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) throw error;
     throw new ApiError(0, "network", "Network request failed");
+  } finally {
+    clearTimeout(deadline);
   }
+}
+
+function readWithIdleTimeout<T>(read: () => Promise<T>, idleMs: number): Promise<T> {
+  let handle: ReturnType<typeof setTimeout> | null = null;
+  const stalled = new Promise<never>((_, reject) => {
+    handle = setTimeout(() => reject(new ApiError(0, "timeout", "Stream stalled")), idleMs);
+  });
+  return Promise.race([read(), stalled]).finally(() => {
+    if (handle) clearTimeout(handle);
+  });
 }
 
 async function consume(response: StreamResponse, handlers: StreamHandlers): Promise<StreamResult> {
@@ -48,7 +78,7 @@ async function consume(response: StreamResponse, handlers: StreamHandlers): Prom
   const reader = response.body.getReader();
   try {
     for (;;) {
-      const { value, done } = await reader.read();
+      const { value, done } = await readWithIdleTimeout(() => reader.read(), STREAM_IDLE_MS);
       if (done) break;
       parser.push(decoder.decode(value, { stream: true }));
     }

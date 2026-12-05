@@ -4,11 +4,12 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { chatApi } from "../api/endpoints";
-import { isApiError, isPlanLimitError } from "../api/errors";
+import { isPlanLimitError } from "../api/errors";
 import type { FeedbackRating, RelatedQuestion, Source } from "../api/types";
 import { streamGuestMessage, streamMessage, type GuestTurn } from "../api/stream";
 import { useAuth } from "../auth/AuthProvider";
 import type { Lang } from "../config";
+import { chatErrorMessage } from "../domain/chatErrors";
 import { chatReducer, initialChatState, type Bubble } from "../domain/chatReducer";
 import { haptics } from "../native/haptics";
 import { queryKeys } from "../query/client";
@@ -19,8 +20,12 @@ const FLUSH_MS = 60;
 export const CHAT_NEW = "new";
 export const CHAT_GUEST = "guest";
 
-/** Owns one chat: server history, streaming turns, stop, retry, feedback. Pure logic lives in chatReducer. */
-export function useChatSession({ routeId, lang, plain }: { routeId: string; lang: Lang; plain: boolean }) {
+/**
+ * Owns one chat: server history, streaming turns, stop, retry, feedback. Pure logic lives in
+ * chatReducer. `guestAllowed` is the server's `guest_chat` flag; without it a signed-out
+ * send goes to the sign-in sheet (carrying the question) instead of a 404.
+ */
+export function useChatSession({ routeId, lang, plain, guestAllowed = false }: { routeId: string; lang: Lang; plain: boolean; guestAllowed?: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -45,6 +50,10 @@ export function useChatSession({ routeId, lang, plain }: { routeId: string; lang
     async (raw: string) => {
       const content = raw.trim();
       if (!content || stateRef.current.streaming) return;
+      if (isGuest && !guestAllowed) {
+        router.replace({ pathname: "/auth", params: { prefill: content } });
+        return;
+      }
       void haptics.light();
       setRelated([]);
       const history: GuestTurn[] = stateRef.current.bubbles.filter((b) => b.content).map((b) => ({ role: b.role, content: b.content }));
@@ -108,16 +117,14 @@ export function useChatSession({ routeId, lang, plain }: { routeId: string; lang
         if (isPlanLimitError(e)) {
           dispatch({ type: "fail", message: t("m.chat.limitReached") });
           router.push({ pathname: "/paywall", params: e.limit !== null ? { limit: String(e.limit) } : {} });
-        } else if (isApiError(e) && e.isNetwork) {
-          dispatch({ type: "fail", message: t("m.chat.networkError") });
         } else {
-          dispatch({ type: "fail", message: e instanceof Error && e.message ? e.message : t("m.common.error") });
+          dispatch({ type: "fail", message: chatErrorMessage(e, t) });
         }
       } finally {
         abortRef.current = null;
       }
     },
-    [conversationId, isGuest, lang, plain, queryClient, router, t],
+    [conversationId, guestAllowed, isGuest, lang, plain, queryClient, router, t],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);

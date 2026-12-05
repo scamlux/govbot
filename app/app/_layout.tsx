@@ -9,13 +9,16 @@ import { I18nextProvider } from "react-i18next";
 
 import { AuthProvider, useAuth } from "../src/auth/AuthProvider";
 import i18n, { initI18n } from "../src/i18n";
-import { configureNotifications } from "../src/native/notifications";
+import { configureNotifications, onReminderOpened } from "../src/native/notifications";
 import { persistOptions, queryClient, setupOnlineManager } from "../src/query/client";
 import { useSettings } from "../src/state/settings";
 import { useA11y } from "../src/theme/a11y";
 
 void SplashScreen.preventAutoHideAsync();
 configureNotifications();
+
+/** The splash never outlives this, even when the session probe is waiting on a sleeping server. */
+const SPLASH_MAX_MS = 3_000;
 
 /** Resolves once the persisted settings are read, then boots i18n (saved -> device -> uz). */
 function useBootstrapped(): boolean {
@@ -46,8 +49,19 @@ function Routes() {
   }, [loading]);
 
   useEffect(() => {
+    const cap = setTimeout(() => void SplashScreen.hideAsync(), SPLASH_MAX_MS);
+    return () => clearTimeout(cap);
+  }, []);
+
+  useEffect(() => {
     if (!onboarded && segments[0] !== "onboarding") router.replace("/onboarding");
   }, [onboarded, segments, router]);
+
+  // A tapped reminder opens its scenario (also when the tap cold-started the app).
+  useEffect(
+    () => onReminderOpened((slug) => router.push({ pathname: "/scenario/[slug]", params: { slug } })),
+    [router],
+  );
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>

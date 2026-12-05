@@ -62,6 +62,8 @@
   "chat": {
     "signInPrompt": "Suhbatlar tarixini saqlash uchun tizimga kiring.",
     "guestTry": "Mehmon sifatida savol berish",
+    "guestNote": "Siz mehmon sifatida suhbatlashyapsiz. Hech narsa saqlanmaydi — suhbatlarni saqlash uchun kiring.",
+    "guestSignIn": "Kirish va saqlash",
     "newConversation": "Yangi suhbat",
     "stop": "To'xtatish",
     "simpleLanguage": "Oddiy til",
