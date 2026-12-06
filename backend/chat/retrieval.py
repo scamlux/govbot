@@ -230,16 +230,44 @@ def _vector_kb(query_vec, k):
     return scored[: k * _KB_OVERFETCH]
 
 
-def _can_prefilter_in_sql() -> bool:
-    """Whether the DB can pre-select KB chunks by substring without losing matches.
+# More query tokens than this and the OR-of-ILIKEs costs more than the Python scan it replaces.
+_PREFILTER_MAX_TOKENS = 12
+_UNICODE_FOLD_PROBE = "SELECT UPPER(%s) = UPPER(%s)"
+_unicode_fold_ok: bool | None = None
 
-    PostgreSQL ``ILIKE`` folds Unicode case, so it never drops a chunk whose tokens overlap
-    the query. SQLite ``LIKE`` folds ASCII only, so a capitalised Cyrillic word could be
-    missed there — local dev and tests keep the full Python scan.
+
+def _db_folds_unicode_case() -> bool:
+    """Ask the database once per process whether its case folding covers Cyrillic/Uzbek.
+
+    Django's ``icontains`` compiles to ``UPPER(text) LIKE UPPER(term)``. PostgreSQL folds
+    non-ASCII letters only under a Unicode ``LC_CTYPE``; with the ``C`` locale it is ASCII-only
+    (as SQLite always is), and a capitalised «Паспорт» would be silently dropped.
+    """
+    global _unicode_fold_ok
+    if _unicode_fold_ok is None:
+        from django.db import connection
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(_UNICODE_FOLD_PROBE, ["ўқпаспорт", "ЎҚПАСПОРТ"])
+                _unicode_fold_ok = bool(cursor.fetchone()[0])
+        except Exception:  # noqa: BLE001 — any doubt means: keep the exact Python scan
+            logger.exception("Unicode case-fold probe failed; KB prefilter disabled")
+            _unicode_fold_ok = False
+    return _unicode_fold_ok
+
+
+def _can_prefilter_in_sql(q_tokens: set[str]) -> bool:
+    """Whether KB chunks can be pre-selected by substring in SQL without losing any match.
+
+    Only on PostgreSQL whose case folding is verified to cover non-ASCII letters, and only
+    for short queries; otherwise the full Python scan runs (always the case on SQLite).
     """
     from django.db import connection
 
-    return connection.vendor == "postgresql"
+    if connection.vendor != "postgresql" or len(q_tokens) > _PREFILTER_MAX_TOKENS:
+        return False
+    return _db_folds_unicode_case()
 
 
 def _any_term(q_tokens: set[str]):
@@ -272,7 +300,7 @@ def _keyword_kb(query, k):
         .select_related("source")
         .defer("embedding", "source__raw_text")
     )
-    if _can_prefilter_in_sql():
+    if _can_prefilter_in_sql(q_tokens):
         rows = rows.filter(_any_term(q_tokens))
     for chunk in rows.iterator(chunk_size=500):  # legal imports make this table large
         overlap = len(q_tokens & _tokens(chunk.text))

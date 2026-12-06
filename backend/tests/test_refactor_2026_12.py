@@ -54,11 +54,49 @@ def test_kb_sql_prefilter_keeps_the_same_ranking(monkeypatch):
         KnowledgeChunk.objects.create(source=src, order=i, text=text)
 
     def ranking(prefilter):
-        monkeypatch.setattr(retrieval, "_can_prefilter_in_sql", lambda: prefilter)
+        monkeypatch.setattr(retrieval, "_can_prefilter_in_sql", lambda *_: prefilter)
         return [(c.text, s) for c, s in retrieval._keyword_kb("pasport to’lov muddati", 5)]
 
     assert ranking(True) == ranking(False)
     assert len(ranking(True)) == 4
+
+
+class _FakeConnection:
+    def __init__(self, vendor):
+        self.vendor = vendor
+
+
+@pytest.mark.parametrize(
+    "vendor,folds,tokens,expected",
+    [
+        ("postgresql", True, 3, True),     # Unicode-folding Postgres, short query
+        ("postgresql", False, 3, False),   # C-locale Postgres: would drop «Паспорт»
+        ("postgresql", True, 13, False),   # long pasted question: full scan is cheaper
+        ("sqlite", True, 3, False),        # SQLite LIKE folds ASCII only
+    ],
+)
+def test_kb_prefilter_gate(monkeypatch, vendor, folds, tokens, expected):
+    import django.db
+
+    from chat import retrieval
+
+    monkeypatch.setattr(django.db, "connection", _FakeConnection(vendor))
+    monkeypatch.setattr(retrieval, "_db_folds_unicode_case", lambda: folds)
+    q_tokens = {f"word{i}" for i in range(tokens)}
+    assert retrieval._can_prefilter_in_sql(q_tokens) is expected
+
+
+@pytest.mark.django_db
+def test_unicode_fold_probe_is_cached_and_safe(monkeypatch):
+    from chat import retrieval
+
+    monkeypatch.setattr(retrieval, "_unicode_fold_ok", None)
+    first = retrieval._db_folds_unicode_case()  # SQLite: UPPER is ASCII-only -> False
+    assert first is False
+    monkeypatch.setattr(retrieval, "_UNICODE_FOLD_PROBE", "SELECT broken syntax (")
+    assert retrieval._db_folds_unicode_case() is False  # cached, probe not re-run
+    monkeypatch.setattr(retrieval, "_unicode_fold_ok", None)
+    assert retrieval._db_folds_unicode_case() is False  # a failing probe disables the prefilter
 
 
 @override_settings(OPENAI_MODEL="m", OPENAI_TEMPERATURE=0.3, OPENAI_MAX_TOKENS=1200)
