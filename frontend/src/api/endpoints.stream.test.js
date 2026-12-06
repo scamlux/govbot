@@ -159,3 +159,40 @@ describe("streamGuestMessage (B1)", () => {
     await expect(streamGuestMessage("hi", "en")).rejects.toMatchObject({ status: 429 });
   });
 });
+
+describe("QA-12 — an interrupted stream is not a complete answer", () => {
+  it("rejects with the partial text when the body ends before `done`", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(sseResponse(['data: {"delta": "Pasport "}\n\n', 'data: {"delta": "uchun"}\n\n']))
+    );
+    await expect(streamMessage(3, "hi", "uz")).rejects.toMatchObject({
+      code: "stream_interrupted",
+      partial: "Pasport uchun",
+    });
+  });
+
+  it("skips a malformed frame instead of throwing the whole answer away", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        sseResponse([
+          'data: {"delta": "Ha"}\n\n',
+          "data: {not json\n\n",
+          'event: done\ndata: {"assistant_message_id": 5, "content": "Ha"}\n\n',
+        ])
+      )
+    );
+    await expect(streamMessage(3, "hi", "uz")).resolves.toMatchObject({ assistantMessageId: 5, content: "Ha" });
+  });
+
+  it("parses a final `done` frame that arrives without the trailing blank line", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        sseResponse(['data: {"delta": "Ok"}\n\n', 'event: done\ndata: {"assistant_message_id": 6, "content": "Ok"}'])
+      )
+    );
+    await expect(streamMessage(3, "hi", "uz")).resolves.toMatchObject({ assistantMessageId: 6 });
+  });
+});

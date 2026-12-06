@@ -54,8 +54,11 @@ def is_public_host(host: str) -> bool:
             ip = ipaddress.ip_address(ip_str.split("%")[0])  # strip IPv6 zone id
         except ValueError:
             return False
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped  # judge ::ffff:10.0.0.1 as the IPv4 address it is
         if (
-            ip.is_private
+            not ip.is_global  # QA-09 — also shared/CGNAT 100.64.0.0/10, benchmarking, etc.
+            or ip.is_private
             or ip.is_loopback
             or ip.is_link_local
             or ip.is_reserved

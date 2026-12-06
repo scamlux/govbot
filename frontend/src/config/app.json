@@ -1,11 +1,11 @@
 {
   "android": {
-    "version": "2.0.1",
-    "versionCode": 3,
+    "version": "2.0.2",
+    "versionCode": 4,
     "sizeMb": 76.9,
     "minAndroid": "7.0",
-    "sha256": "d5fb344f7683385944276336b7696fbdc6d06ade450abe17ec04ba28e1aab1f9",
-    "url": "https://github.com/scamlux/govbot/releases/download/v2.0.1/GovBot-2.0.1.apk",
-    "releasedAt": "2026-12-05"
+    "sha256": "9d99f4ddc9d6e0820754d66894f2289d32b0423cdaf1491d9e7f3d7793e8d4e7",
+    "url": "https://github.com/scamlux/govbot/releases/download/v2.0.2/GovBot-2.0.2.apk",
+    "releasedAt": "2026-12-06"
   }
 }

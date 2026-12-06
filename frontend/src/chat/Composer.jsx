@@ -25,6 +25,9 @@ export default function Composer({
     onSubmit();
   };
   const handleKeyDown = (e) => {
+    // QA-16 — Enter that confirms an IME composition (keyCode 229 on some browsers) must
+    // not send a half-typed message.
+    if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       onSubmit();

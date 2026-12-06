@@ -148,6 +148,8 @@ if DATABASES["default"]["ENGINE"] != "django.db.backends.sqlite3":
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
+    # QA-03 — reject passwords that are a variant of the email (e.g. "name" + "domain").
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
 ]
 
@@ -171,6 +173,8 @@ REST_FRAMEWORK = {
         "chat_sustained": env("CHAT_THROTTLE_SUSTAINED", default="500/day"),
         # Anti–brute-force on login/register (by IP). Env-tunable.
         "auth": env("AUTH_THROTTLE", default="10/min"),
+        # QA-01 — login attempts per target email, whatever IP/X-Forwarded-For they carry.
+        "auth_email": env("AUTH_EMAIL_THROTTLE", default="5/min"),
         # B1 — anonymous guest chat (only active when GUEST_CHAT_ENABLED). Per client IP:
         # a burst and a daily window. Defaults are deliberately tight.
         "guest_burst": env("GUEST_THROTTLE_BURST", default="3/min"),
@@ -301,6 +305,10 @@ OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-4o-mini")
 OPENAI_EMBEDDING_MODEL = env("OPENAI_EMBEDDING_MODEL", default="text-embedding-3-small")
 OPENAI_MAX_TOKENS = env.int("OPENAI_MAX_TOKENS", default=1200)
 OPENAI_TEMPERATURE = env.float("OPENAI_TEMPERATURE", default=0.3)
+# QA-04 — the SDK default (600 s, 2 retries) let one hung OpenAI call hold a gunicorn thread
+# for minutes before the breaker could open. Seconds per request / between stream chunks.
+OPENAI_TIMEOUT = env.float("OPENAI_TIMEOUT", default=30.0)
+OPENAI_MAX_RETRIES = env.int("OPENAI_MAX_RETRIES", default=1)
 
 # ---------------------------------------------------------------------------
 # Chat input hardening (S3) + RAG retrieval knobs (B4)

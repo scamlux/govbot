@@ -18,6 +18,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from . import cookies
 from .messages import request_lang
 from .models import User
+from .throttles import LoginEmailThrottle
 from .serializers import (
     AdminUserSerializer,
     LoginSerializer,
@@ -67,7 +68,8 @@ class LoginView(TokenObtainPairView):
 
     permission_classes = [AllowAny]
     serializer_class = LoginSerializer
-    throttle_classes = [ScopedRateThrottle]
+    # QA-01 — per-IP window plus a per-email window that X-Forwarded-For cannot dodge.
+    throttle_classes = [ScopedRateThrottle, LoginEmailThrottle]
     throttle_scope = "auth"
 
     def post(self, request, *args, **kwargs):

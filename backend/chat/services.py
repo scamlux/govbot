@@ -434,11 +434,30 @@ def llm_breaker_open() -> bool:
         return False
 
 
+def _opens_breaker(exc: Exception) -> bool:
+    """QA-05 — only provider or transport trouble opens the breaker for everyone.
+
+    A request the API rejects on its own merits (400 bad prompt / content filter / context
+    too long, 409, 422) degrades that one reply but leaves other users on the live model.
+    """
+    try:
+        import openai
+    except ImportError:  # pragma: no cover — the SDK is a hard dependency
+        return True
+    request_specific = (
+        openai.BadRequestError,
+        openai.ConflictError,
+        openai.UnprocessableEntityError,
+    )
+    return not isinstance(exc, request_specific)
+
+
 def _record_llm_failure(exc: Exception) -> None:
-    """Open the breaker and remember the error *class* only (message may hold secrets)."""
+    """Open the breaker (provider failures only) and remember the error *class* only
+    (the message may hold secrets)."""
     try:
         cooldown = _cooldown_seconds()
-        if cooldown > 0:
+        if cooldown > 0 and _opens_breaker(exc):
             cache.set(LLM_COOLDOWN_KEY, 1, cooldown)
         cache.set(LLM_LAST_ERROR_KEY, type(exc).__name__, LLM_LAST_ERROR_TTL)
     except Exception:  # noqa: BLE001
@@ -496,7 +515,11 @@ def _degraded_reply(snippets, lang, sources) -> dict:
 def _client():
     from openai import OpenAI
 
-    return OpenAI(api_key=settings.OPENAI_API_KEY)
+    return OpenAI(
+        api_key=settings.OPENAI_API_KEY,
+        timeout=settings.OPENAI_TIMEOUT,  # QA-04
+        max_retries=settings.OPENAI_MAX_RETRIES,
+    )
 
 
 def generate_reply(

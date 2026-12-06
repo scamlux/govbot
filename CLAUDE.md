@@ -163,6 +163,9 @@ admin update and before a restore, so restores are undoable.
   email name. Email is trimmed + lower-cased; `full_name: null` and `preferred_language`
   like `ru-RU` are accepted (normalized). A double submit answers 400, never 500.
 - `POST /api/auth/login/` — body `{ email, password }`. Return `{ access, refresh, user }`.
+  Throttled per IP (`AUTH_THROTTLE`) and per trimmed lower-cased email
+  (`AUTH_EMAIL_THROTTLE`, `accounts/throttles.py`), so rotating `X-Forwarded-For` cannot
+  buy unlimited guesses against one account.
   Email match is case-insensitive (`User.objects.get_by_natural_key`); sign-up and sign-in
   update `last_login` (SimpleJWT `UPDATE_LAST_LOGIN`).
 - `POST /api/auth/refresh/` — SimpleJWT refresh.
@@ -184,6 +187,8 @@ admin update and before a restore, so restores are undoable.
   **Streaming:** implemented via Server-Sent Events at
   `POST /api/conversations/{id}/messages/stream/` (chunked `text/event-stream`); it emits an
   `event: sources` frame before `event: done`. Both endpoints are throttled identically.
+  The stream views (and the guest stream) use `chat.negotiation.StreamContentNegotiation`,
+  so `Accept: text/event-stream` is accepted and errors stay JSON.
   The non-streaming endpoint above returns the full reply as JSON.
 - `POST   /api/messages/{id}/feedback/` — body `{ rating: up|down, reason? }` (A2). Owner-only,
   assistant messages only, idempotent upsert.
@@ -274,8 +279,10 @@ admin update and before a restore, so restores are undoable.
   "AI unavailable" notice; the message is stored with `model="fallback"`, the SSE stream
   emits `event: status {"degraded": true, "reason": "llm_unavailable"}` before `done`, and
   non-stream responses carry `degraded: true`. A circuit breaker (shared cache) skips
-  OpenAI for `LLM_COOLDOWN_SECONDS` (default 120, `0` disables) after a failure so users
-  don't wait on a dead provider. The frontend shows degraded replies as notices with a
+  OpenAI for `LLM_COOLDOWN_SECONDS` (default 120, `0` disables) after a provider failure so
+  users don't wait on a dead provider; a request-specific rejection (400/409/422, e.g. the
+  content filter) degrades only that reply. The SDK client has `OPENAI_TIMEOUT` /
+  `OPENAI_MAX_RETRIES`. A stream closed mid-answer still stores the partial reply. The frontend shows degraded replies as notices with a
   Retry button and no 👍/👎 or related-question chips.
 - **Mockable:** if `OPENAI_API_KEY` is unset, returns a clear localized canned reply so the
   app runs in development without a key.
@@ -404,7 +411,7 @@ admin update and before a restore, so restores are undoable.
   that apply at once, data export / delete, sign-out.
 - **Android app card:** `config/app.json` (version, size, SHA-256, release URL) feeds `AppDownloadCard`
   (landing, `/how`, footer link); hidden when running standalone; iOS line when on iOS.
-  Release assets live on GitHub Releases (`v2.0.1` = `GovBot-2.0.1.apk`, 77 MB, arm64 + armeabi-v7a,
+  Release assets live on GitHub Releases (`v2.0.2` = `GovBot-2.0.2.apk`, 77 MB, arm64 + armeabi-v7a,
   Android 7+). The Expo app's SSE client must send `Accept: text/event-stream, */*;q=0.8`: DRF negotiates
   the renderer before auth and answers a bare `text/event-stream` with 406 (the 2.0.0 chat bug).
 - **Embeddable widget (D2):** `<script src="https://<site>/widget.js" data-lang="ru" async>`
@@ -428,7 +435,9 @@ admin update and before a restore, so restores are undoable.
 **Backend** (`backend/.env.example`): `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`,
 `DATABASE_URL` (or `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST`
 / `POSTGRES_PORT`), `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`,
-`OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `FRONTEND_ORIGIN`, `ACCESS_TOKEN_LIFETIME_MIN`,
+`OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `OPENAI_TIMEOUT` (default 30 s), `OPENAI_MAX_RETRIES`
+(default 1), `AUTH_THROTTLE` (10/min per IP), `AUTH_EMAIL_THROTTLE` (5/min per login email),
+`FRONTEND_ORIGIN`, `ACCESS_TOKEN_LIFETIME_MIN`,
 `REFRESH_TOKEN_LIFETIME_DAYS`, `CHAT_THROTTLE_BURST`, `CHAT_THROTTLE_SUSTAINED`,
 `CHAT_MAX_MESSAGE_CHARS`, `RETRIEVAL_TOP_K`, `RETRIEVAL_MIN_SCORE`,
 `KB_CHUNK_TOKENS`, `KB_CHUNK_OVERLAP`, `KB_EMBED_BATCH`, `KB_TICK_BATCH`, `KB_TICK_SECRET`,

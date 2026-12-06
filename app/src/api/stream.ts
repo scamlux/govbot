@@ -93,7 +93,11 @@ async function consume(response: StreamResponse, handlers: StreamHandlers): Prom
   } finally {
     reader.releaseLock();
   }
-  return parser.end();
+  const result = parser.end();
+  // QA-12 — a body that closes before `done` is a dropped connection, not an answer. The
+  // chat reducer keeps the partial text and shows the network error with Retry.
+  if (!parser.completed) throw new ApiError(0, "interrupted", "Stream ended before the answer was complete");
+  return result;
 }
 
 /** Signed-in streamed turn. Refreshes the access token once on 401, like the REST client. */

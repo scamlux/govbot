@@ -114,6 +114,49 @@ async function readSseStream(resp, { onDelta, onMeta, onSources, onStatus }) {
     degradedReason: null,
   };
 
+  let sawDone = false;
+
+  const handleFrame = (frame) => {
+    let event = "message";
+    let dataLine = "";
+    for (const line of frame.split("\n")) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+    }
+    if (!dataLine) return;
+
+    let payload;
+    try {
+      payload = JSON.parse(dataLine);
+    } catch {
+      return; // QA-12 — one malformed frame must not throw away the whole answer
+    }
+    if (event === "meta") {
+      if (payload.language) result.language = payload.language;
+      onMeta?.(payload);
+    } else if (event === "sources") {
+      // B1 — grounding citations arrive just before `done`.
+      result.sources = payload.sources || [];
+      onSources?.(result.sources);
+    } else if (event === "status") {
+      // #1 — the backend flags a fallback (LLM unavailable) reply before `done`.
+      if (payload.degraded) {
+        result = { ...result, degraded: true, degradedReason: payload.reason || null };
+      }
+      onStatus?.(payload);
+    } else if (event === "done") {
+      sawDone = true;
+      result = {
+        ...result,
+        assistantMessageId: payload.assistant_message_id,
+        content: payload.content,
+      };
+    } else if (payload.delta !== undefined) {
+      result.content += payload.delta;
+      onDelta?.(payload.delta);
+    }
+  };
+
   // Parse the SSE stream frame by frame (frames separated by a blank line).
   for (;;) {
     const { value, done } = await reader.read();
@@ -122,44 +165,24 @@ async function readSseStream(resp, { onDelta, onMeta, onSources, onStatus }) {
 
     let sep;
     while ((sep = buffer.indexOf("\n\n")) !== -1) {
-      const frame = buffer.slice(0, sep);
+      handleFrame(buffer.slice(0, sep));
       buffer = buffer.slice(sep + 2);
-
-      let event = "message";
-      let dataLine = "";
-      for (const line of frame.split("\n")) {
-        if (line.startsWith("event:")) event = line.slice(6).trim();
-        else if (line.startsWith("data:")) dataLine += line.slice(5).trim();
-      }
-      if (!dataLine) continue;
-
-      const payload = JSON.parse(dataLine);
-      if (event === "meta") {
-        if (payload.language) result.language = payload.language;
-        onMeta?.(payload);
-      } else if (event === "sources") {
-        // B1 — grounding citations arrive just before `done`.
-        result.sources = payload.sources || [];
-        onSources?.(result.sources);
-      } else if (event === "status") {
-        // #1 — the backend flags a fallback (LLM unavailable) reply before `done`.
-        if (payload.degraded) {
-          result = { ...result, degraded: true, degradedReason: payload.reason || null };
-        }
-        onStatus?.(payload);
-      } else if (event === "done") {
-        result = {
-          ...result,
-          assistantMessageId: payload.assistant_message_id,
-          content: payload.content,
-        };
-      } else if (payload.delta !== undefined) {
-        result.content += payload.delta;
-        onDelta?.(payload.delta);
-      }
     }
   }
+  buffer += decoder.decode(); // flush a multi-byte character split across the last chunk
+  if (buffer.trim()) handleFrame(buffer.trim());
+
+  // QA-12 — a body that ends before `done` is a dropped connection, not an answer.
+  if (!sawDone) throw streamInterrupted(result.content);
   return result;
+}
+
+/** The connection closed mid-answer; `partial` is what had arrived. */
+export function streamInterrupted(partial) {
+  const error = new Error("Chat stream ended before the answer was complete");
+  error.code = "stream_interrupted";
+  error.partial = partial || "";
+  return error;
 }
 
 /**

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import ActionMenu from "../components/ActionMenu";
 import Icon from "../components/Icon";
+import { CONVERSATIONS_ID } from "./ConversationList";
 
 /**
  * Chat toolbar: title plus a "⋯" menu (Export, Delete conversation). On narrow screens it
@@ -37,6 +38,7 @@ export default function ChatHeader({
           type="button"
           className="btn btn-outline btn-sm chat-sidebar-toggle"
           aria-expanded={sidebarOpen}
+          aria-controls={CONVERSATIONS_ID}
           aria-label={t("chat.conversations")}
           onClick={onOpenSidebar}
         >

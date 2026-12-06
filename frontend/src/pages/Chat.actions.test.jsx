@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import i18n from "../i18n";
@@ -172,5 +172,67 @@ describe("groupConversations", () => {
 
     expect(groups.map((g) => g.labelKey)).toEqual(["r6.groupToday", "r6.groupEarlier"]);
     expect(groups[0].items.map((c) => c.id)).toEqual([1, 2]);
+  });
+});
+
+describe("QA sweep — streaming state", () => {
+  /** A reply that streams one delta, then hangs until the request is aborted. */
+  function hangingStream() {
+    return (_id, _content, _lang, cb) =>
+      new Promise((_, reject) => {
+        cb.onDelta?.("Pasport ");
+        cb.signal?.addEventListener("abort", () =>
+          reject(Object.assign(new Error("aborted"), { name: "AbortError" }))
+        );
+      });
+  }
+
+  it("QA-11: 'New chat' during a reply clears the typing bubble", async () => {
+    mocks.streamMessage.mockImplementation(hangingStream());
+    renderChat();
+    ask("Pasport");
+    await waitFor(() => expect(document.querySelector(".cursor-blink")).toBeInTheDocument());
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Yangi suhbat" })[0]);
+
+    await waitFor(() => expect(document.querySelector(".cursor-blink")).toBeNull());
+  });
+
+  it("QA-11: opening another conversation mid-reply clears the bubble, later deltas stay out", async () => {
+    mocks.conversations = [{ id: 7, title: "Eski suhbat", updated_at: new Date().toISOString() }];
+    let callbacks;
+    mocks.streamMessage.mockImplementation((_id, _c, _l, cb) => {
+      callbacks = cb;
+      cb.onDelta?.("Pasport ");
+      return new Promise(() => {}); // keeps streaming in the background
+    });
+    renderChat();
+    ask("Pasport");
+    await waitFor(() => expect(document.querySelector(".cursor-blink")).toBeInTheDocument());
+
+    fireEvent.click(await screen.findByRole("button", { name: "Eski suhbat" }));
+    await waitFor(() => expect(document.querySelector(".cursor-blink")).toBeNull());
+
+    act(() => callbacks.onDelta("ZQXLATE")); // the old stream is still talking
+    expect(document.querySelector(".cursor-blink")).toBeNull();
+    expect(screen.queryByText(/ZQXLATE/)).not.toBeInTheDocument();
+    mocks.conversations = [];
+  });
+
+  it("QA-12: a dropped stream keeps the partial text and shows the error", async () => {
+    mocks.streamMessage.mockImplementation((_id, _c, _l, cb) => {
+      cb.onDelta?.("Pasport uchun ");
+      return Promise.reject(
+        Object.assign(new Error("cut"), { code: "stream_interrupted", partial: "Pasport uchun" })
+      );
+    });
+    renderChat();
+    ask("Pasport");
+
+    // Wait for the final state: the kept partial (marked as stopped) plus the error notice.
+    await waitFor(() => expect(screen.getByText(/Javob to'xtatildi/)).toBeInTheDocument());
+    expect(screen.getByText(/Pasport uchun/)).toBeInTheDocument();
+    expect(document.querySelector(".msg-notice, [class*='notice']")).not.toBeNull();
+    expect(document.querySelector(".cursor-blink")).toBeNull();
   });
 });

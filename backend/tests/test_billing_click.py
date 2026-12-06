@@ -125,3 +125,32 @@ def test_checkout_click_url(order):
     assert url.startswith("https://my.click.uz/services/pay?")
     assert f"service_id={SERVICE}" in url and "merchant_id=99" in url
     assert "amount=50000.00" in url and f"transaction_param={new}" in url
+
+
+# --------------------------------------------------------------------------- #
+# QA-10 — one order, two providers: never charge or extend twice
+# --------------------------------------------------------------------------- #
+def _open_payme_tx(order):
+    from billing.models import PaymentTransaction
+
+    return PaymentTransaction.objects.create(
+        provider="payme", provider_txn_id="payme-open-1", user=order.user,
+        plan=order.plan, order=order, amount_tiyin=order.amount_tiyin,
+    )
+
+
+def test_prepare_refused_while_payme_transaction_is_open(order):
+    _open_payme_tx(order)
+    assert prepare(order)["error"] == -9
+
+
+def test_complete_refused_when_order_was_paid_meanwhile(order):
+    from billing.models import PaymentTransaction
+
+    prep = prepare(order)
+    assert prep["error"] == 0
+    Order.objects.filter(pk=order.pk).update(status=Order.PAID)  # paid elsewhere
+    assert complete(order, prep["merchant_prepare_id"])["error"] == -4
+    tx = PaymentTransaction.objects.get(pk=prep["merchant_prepare_id"])
+    assert tx.state != PaymentTransaction.PERFORMED
+    assert not Subscription.objects.filter(user=order.user).exists()
