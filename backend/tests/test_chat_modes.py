@@ -1,5 +1,5 @@
 """E5 catalog-only kill-switch, A6 ungrounded instruction, B1 guest chat, public config,
-A7 reply language, R5 plain language, D1 Telegram webhook."""
+A7 reply language, R5 plain language."""
 import json
 from unittest import mock
 
@@ -245,61 +245,6 @@ def test_public_config_reports_flags():
         "guest_chat": False,
         "chat_mode": "ai",
         "ai_mode": "mock",
-        "telegram_bot": False,
         "billing_enabled": False,
     }
 
-
-# ---------------------------------------------------------------------------
-# D1 — Telegram webhook
-# ---------------------------------------------------------------------------
-def _update(text, chat_id=42, lang="en"):
-    return {
-        "update_id": 1,
-        "message": {
-            "message_id": 1,
-            "chat": {"id": chat_id, "type": "private"},
-            "from": {"id": chat_id, "language_code": lang},
-            "text": text,
-        },
-    }
-
-
-def test_telegram_webhook_hidden_without_token():
-    resp = APIClient().post(reverse("telegram-webhook"), _update("hi"), format="json")
-    assert resp.status_code == 404
-
-
-@override_settings(TELEGRAM_BOT_TOKEN="123:abc", TELEGRAM_WEBHOOK_SECRET="s3cret")
-def test_telegram_webhook_requires_secret():
-    resp = APIClient().post(reverse("telegram-webhook"), _update("hi"), format="json")
-    assert resp.status_code == 403
-
-
-@override_settings(TELEGRAM_BOT_TOKEN="123:abc", TELEGRAM_WEBHOOK_SECRET="s3cret")
-def test_telegram_webhook_answers_with_grounded_reply(passport):
-    with mock.patch("chat.telegram.httpx.post") as post:
-        resp = APIClient().post(
-            reverse("telegram-webhook"),
-            _update("How do I renew my passport?"),
-            format="json",
-            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN="s3cret",
-        )
-    assert resp.status_code == 200
-    sent = post.call_args.kwargs["json"]
-    assert sent["chat_id"] == 42
-    assert "https://gov.uz/passport" in sent["text"]  # sources appended
-    assert Message.objects.count() == 0  # stateless
-
-
-@override_settings(TELEGRAM_BOT_TOKEN="123:abc", TELEGRAM_WEBHOOK_SECRET="s3cret")
-def test_telegram_start_command_sends_greeting():
-    with mock.patch("chat.telegram.httpx.post") as post:
-        APIClient().post(
-            reverse("telegram-webhook"),
-            _update("/start", lang="ru"),
-            format="json",
-            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN="s3cret",
-        )
-    assert "GovBot" in post.call_args.kwargs["json"]["text"]
-    assert "Здравствуйте" in post.call_args.kwargs["json"]["text"]

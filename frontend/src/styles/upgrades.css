@@ -5,10 +5,7 @@
    =========================================================================== */
 
 /* ---- R1: contrast ---- */
-:root {
-  --muted: #52666c;             /* was #667a7f (4.0:1 on bg); now ≥ 4.7:1 on bg / surface-3 */
-  --line-strong: #6c8186;       /* form-control borders ≥ 3:1 (WCAG 1.4.11) */
-  --focus: #073f51;             /* focus outline ≥ 3:1 against bg and surfaces */
+:root {             /* was #667a7f (4.0:1 on bg); now ≥ 4.7:1 on bg / surface-3 */       /* form-control borders ≥ 3:1 (WCAG 1.4.11) */             /* focus outline ≥ 3:1 against bg and surfaces */
   --brand-50: color-mix(in srgb, var(--brand) 8%, var(--surface)); /* was referenced but undefined */
   --verified: #0f6b4a;
   --verified-bg: #e2f3ec;
@@ -16,9 +13,6 @@
   --warn-bg: #fff4d6;
 }
 :root[data-theme="dark"] {
-  --muted: #93a5b2;
-  --line-strong: #6a7f90;
-  --focus: #9fd8ea;
   --verified: #7fd6ae;
   --verified-bg: #12352a;
   --warn-ink: #f3cf7a;
@@ -52,18 +46,17 @@ html { scroll-padding-top: calc(var(--nav-h) + 16px); }
 
 /* ---- R1: target sizes (WCAG 2.5.8 ≥ 24px; aim for 32–44px) ---- */
 
-.fb-btn { min-width: 40px; min-height: 36px; padding: 0.3rem 0.6rem; }
-.modal-close { min-width: 40px; min-height: 40px; }
+.fb-btn { min-width: 40px; }
 .modal-title { margin: 0; font-size: 1.15rem; }
 
 /* ---- Conversation list: two real buttons per row (keyboard + touch reachable) ---- */
-.conv-item { padding: 0; gap: 0.25rem; cursor: default; }
+.conv-item { padding: 0; cursor: default; }
 .conv-open {
   flex: 1; min-width: 0; display: flex; align-items: center; text-align: left;
   border: none; background: transparent; color: inherit; font: inherit; cursor: pointer;
   padding: 0.6rem 0.7rem; border-radius: var(--radius-sm); min-height: 44px;
 }
-.conv-del { min-width: 36px; min-height: 36px; opacity: 0.55; }
+.conv-del { opacity: 0.55; }
 .conv-del:focus-visible, .conv-item:focus-within .conv-del { opacity: 1; }
 @media (hover: none) { .conv-del { opacity: 1; }}
 html[data-lite] .chat-messages { background-image: none !important; }
@@ -73,11 +66,10 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 
 /* ---- R2 / A1: trust layer ---- */
 .ai-disclaimer {
-  margin: 0.45rem 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--ink-soft); text-align: center;
+  margin: 0.45rem 0 0; line-height: 1.45; color: var(--ink-soft); text-align: center;
 }
-.chat-composer { width: 100%; max-width: var(--read); margin: 0 auto; padding: 0 1rem 0.8rem; }
-.chat-composer .chat-input-bar { margin: 0; max-width: none; width: 100%; }
-.chat-options { display: flex; justify-content: flex-end; gap: 0.75rem; margin-bottom: 0.4rem; }
+.chat-composer .chat-input-bar { max-width: none; }
+.chat-options { display: flex; gap: 0.75rem; margin-bottom: 0.4rem; }
 .toggle {
   display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 600;
   color: var(--ink-soft); cursor: pointer; min-height: 32px;
@@ -86,13 +78,12 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 .chat-send.chat-stop { background: var(--danger); color: #fff; }
 .guest-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
-  margin: 0.75rem auto 0; max-width: var(--read); width: calc(100% - 2rem);
-  background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius-sm);
+  margin: 0.75rem auto 0;
+  background: var(--warn-bg); color: var(--warn-ink);
   padding: 0.6rem 0.9rem; font-size: 0.88rem; font-weight: 600;
 }
 .chat-layout-guest .chat-main { width: 100%; }
 .confirm-message { margin: 0; }
-.btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: color-mix(in srgb, var(--danger) 88%, #000); }
 
 /* A2 — source chips: origin label + verified badge */
@@ -131,7 +122,7 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 .msg-handoff { margin-top: 0.6rem; }
 
 /* R2 — footer */
-.site-footer { background: var(--surface-2); border-top: 1px solid var(--line); margin-top: 3rem; }
+.site-footer { margin-top: 3rem; }
 .roles { max-width: var(--maxw); margin: 2.5rem auto 0; }
 .roles h2 { margin: 0 0 0.25rem; font-size: 1.4rem; }
 .roles > p { margin: 0 0 1rem; color: var(--ink-soft); }
@@ -139,18 +130,18 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 .situations h3 { font-size: 1.05rem; margin: 0 0 0.6rem; }
 
 /* ---- R4: breadcrumbs, scenario meta, checklist, reminder, skeletons ---- */
-.breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 1rem; padding: 0; font-size: 0.88rem; }
+.breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 0 0 1rem; padding: 0; font-size: 0.88rem; }
 .breadcrumbs li + li::before { content: "›"; margin-right: 0.35rem; color: var(--ink-soft); }
 .breadcrumbs [aria-current="page"] { color: var(--ink-soft); }
 
-.checklist-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; margin: 0 0 1.5rem; }
+.checklist-box { margin: 0 0 1.5rem; }
 .checklist-box h2 { font-size: 1.1rem; margin: 0 0 0.6rem; }
 .checklist-box ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
 .checklist-box label { display: flex; align-items: flex-start; gap: 0.6rem; min-height: 32px; cursor: pointer; }
 .checklist-box input { width: 20px; height: 20px; margin-top: 0.15rem; accent-color: var(--brand); flex: none; }
 .checklist-box .done { text-decoration: line-through; color: var(--ink-soft); }
 .checklist-progress { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); margin: 0.6rem 0 0; }
-.reminder { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; margin: 1.25rem 0; }
+.reminder { margin: 1.25rem 0; }
 .reminder label { display: grid; gap: 0.2rem; font-size: 0.85rem; font-weight: 600; }
 .reminder input {
   min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
@@ -167,10 +158,10 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
 /* ---- R4: command palette (Ctrl/⌘+K) ---- */
 
 .palette-backdrop {
-  position: fixed; inset: 0; z-index: 900; background: rgba(9, 42, 54, 0.42);
-  display: flex; justify-content: center; align-items: flex-start; padding: 10vh 1rem 1rem;
+  position: fixed; inset: 0;
+  display: flex; justify-content: center; align-items: flex-start;
 }
-.palette { width: 100%; max-width: 620px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden; }
+.palette { width: 100%; background: var(--surface); box-shadow: var(--shadow-lg); overflow: hidden; }
 .palette-input {
   width: 100%; min-height: 56px; border: none; border-bottom: 1px solid var(--line); padding: 0 1.1rem;
   font: inherit; font-size: 1.05rem; background: var(--surface); color: var(--ink);
@@ -224,5 +215,5 @@ button.gap-q { background: none; border: none; padding: 0.15rem 0; font: inherit
 /* ---- D2: embeddable widget ---- */
 .embed-shell, .embed-shell .chat-layout { height: 100vh; }
 
-.embed-fallback { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 0.8rem; padding: 1.5rem; text-align: center; }
-.embed-brand { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; margin: 0; }
+.embed-fallback { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.embed-brand { font-family: var(--font-display); font-weight: 800; margin: 0; }

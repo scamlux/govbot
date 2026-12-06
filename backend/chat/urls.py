@@ -1,6 +1,5 @@
 from django.urls import path
 
-from .telegram import TelegramWebhookView
 from .views import (
     ConversationDetailView,
     ConversationListCreateView,
@@ -28,6 +27,4 @@ urlpatterns = [
     path("config/", PublicConfigView.as_view(), name="public-config"),
     # P0 — public, secret-free LLM status (llm_ok + last error class) for monitoring.
     path("health/llm/", LlmHealthView.as_view(), name="health-llm"),
-    # D1 — Telegram bot webhook (404 unless TELEGRAM_BOT_TOKEN is set).
-    path("telegram/webhook/", TelegramWebhookView.as_view(), name="telegram-webhook"),
 ]

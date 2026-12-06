@@ -8,7 +8,7 @@ import { configApi } from "../api/endpoints";
  * Defaults are the safe ones (guest chat off) so the UI never advertises a feature the
  * backend hasn't enabled — including while the API is cold-starting or unreachable.
  */
-const DEFAULTS = { guest_chat: false, chat_mode: "ai", ai_mode: "live", telegram_bot: false, loaded: false };
+const DEFAULTS = { guest_chat: false, chat_mode: "ai", ai_mode: "live", loaded: false };
 
 const ConfigContext = createContext(DEFAULTS);
 

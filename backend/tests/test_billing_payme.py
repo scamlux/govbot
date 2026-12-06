@@ -170,6 +170,14 @@ def test_get_statement_filters_by_payme_time(order):
     assert rpc("GetStatement", {"from": 1, "to": 2})["result"]["transactions"] == []
 
 
+def test_get_statement_range_is_inclusive_at_both_ends(order):
+    _create(order, t=1_700_000_000_000)
+    exact = {"from": 1_700_000_000_000, "to": 1_700_000_000_000}
+    assert len(rpc("GetStatement", exact)["result"]["transactions"]) == 1
+    before = {"from": 1_700_000_000_001, "to": 1_800_000_000_000}
+    assert rpc("GetStatement", before)["result"]["transactions"] == []
+
+
 def test_extending_existing_subscription_adds_period(order):
     _create(order)
     rpc("PerformTransaction", {"id": "a" * 24})

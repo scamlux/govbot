@@ -23,7 +23,6 @@ export interface AppConfig {
   guest_chat: boolean;
   chat_mode: string;
   ai_mode: "live" | "mock" | "catalog_only" | "degraded";
-  telegram_bot: boolean;
   billing_enabled: boolean;
 }
 

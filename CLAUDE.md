@@ -228,15 +228,14 @@ admin update and before a restore, so restores are undoable.
 - `GET /api/auth/me/export/` — JSON download of profile, conversations, messages, feedback (F3).
 - `GET /api/config/` — public, non-secret flags: `guest_chat`, `chat_mode`, `ai_mode`
   (`live`/`mock`/`catalog_only`/`degraded` — `degraded` while the LLM circuit breaker is
-  open), `telegram_bot`.
+  open), `billing_enabled`. (The Telegram bot and its `telegram_bot` flag were removed
+  2026-12-06 by owner decision.)
 - `GET /api/health/llm/` — public, secret-free LLM status for monitoring:
   `{llm_ok, last_error, breaker_open}`; `last_error` is only the exception class name
   (e.g. `RateLimitError`), never the message.
 - `POST /api/chat/guest/stream/` `{content, language, plain?, history[]}` — stateless guest
   SSE turn (B1). 404 unless `GUEST_CHAT_ENABLED`; IP-throttled (`GUEST_THROTTLE_*`); nothing
   persisted. `/api/chat/related/` is also open to guests only while guest chat is enabled.
-- `POST /api/telegram/webhook/` — Telegram bot (D1). 404 unless `TELEGRAM_BOT_TOKEN`; 403
-  without the `X-Telegram-Bot-Api-Secret-Token`; stateless; throttled per chat id.
 - Message endpoints accept `plain: true` (R5 simple language) and return/emit the reply
   `language` (A7 — detected from the question when confident).
 - `GET /api/scenarios/?audience=citizen|resident|tourist` — role filter (B3); search folds
@@ -435,7 +434,9 @@ admin update and before a restore, so restores are undoable.
 **Backend** (`backend/.env.example`): `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`,
 `DATABASE_URL` (or `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST`
 / `POSTGRES_PORT`), `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`,
-`OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `OPENAI_TIMEOUT` (default 30 s), `OPENAI_MAX_RETRIES`
+`OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `OPENAI_REASONING_EFFORT` (empty = classic model;
+set for reasoning models such as `gpt-6-luna`: sends `reasoning_effort` + `max_completion_tokens` ≥ 4000
+and no `temperature`), `OPENAI_TIMEOUT` (default 30 s), `OPENAI_MAX_RETRIES`
 (default 1), `AUTH_THROTTLE` (10/min per IP), `AUTH_EMAIL_THROTTLE` (5/min per login email),
 `FRONTEND_ORIGIN`, `ACCESS_TOKEN_LIFETIME_MIN`,
 `REFRESH_TOKEN_LIFETIME_DAYS`, `CHAT_THROTTLE_BURST`, `CHAT_THROTTLE_SUSTAINED`,
@@ -447,7 +448,7 @@ admin update and before a restore, so restores are undoable.
 `GUEST_THROTTLE_GLOBAL` (300/day, one cap for all guests), `GUEST_THROTTLE_RELATED`
 (10/min), `NUM_PROXIES` (optional, unset),
 `CHAT_AUTODETECT_LANGUAGE`, `CONVERSATION_RETENTION_DAYS`, `ADMIN_CAN_READ_CONVERSATIONS`,
-`SCENARIO_STALE_DAYS`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_THROTTLE`,
+`SCENARIO_STALE_DAYS`,
 `LLM_COOLDOWN_SECONDS` (default 120; seconds to skip OpenAI after a failure, 0 = off). Billing (all optional, empty = disabled): `PAYME_MERCHANT_ID`, `PAYME_MERCHANT_KEY`, `PAYME_TEST_KEY`, `PAYME_CHECKOUT_URL` (sandbox `https://test.paycom.uz`), `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`, `CLICK_MERCHANT_USER_ID`, `BILLING_WEBHOOK_THROTTLE` (default 600/min).
 
 **Frontend** (`frontend/.env.example`): `VITE_API_BASE_URL` (`/api` in production — same-origin).
@@ -468,14 +469,19 @@ git-ignored.
 
 ---
 
-## 7a. Mobile app (Capacitor)
-- `mobile/` — Capacitor 8 shell, app id `uz.govbot.app`. The WebView loads the live site
-  (`server.url` = production), so web deploys reach the app without a store release;
-  `www/offline.html` shows when the site can't load. Native plugins (status bar, splash,
-  local notifications, share, haptics) are reached from web code via `window.Capacitor`,
-  feature-detected so the plain web stays unaffected.
-- Build: `cd mobile && npm run apk` (JDK 21 + Android SDK 36). Release signing reads
-  `~/.govbot/keystore.properties` — the keystore is never committed. Steps: `mobile/README.md`.
+## 7a. Mobile app (Expo, `app/`)
+- `app/` — the shipped Android app (2.0.x): React Native + Expo SDK 58, expo-router, TypeScript,
+  app id `uz.govbot.app`. It is a native client of the same API (`https://govbot-web.vercel.app/api`),
+  so **installed apps cannot be updated by a server deploy**: never change API response shapes,
+  field names, status codes or error formats without a compatibility path. Refresh token in
+  expo-secure-store, SSE via `expo/fetch` (must send `Accept: text/event-stream, */*;q=0.8`),
+  locales in `app/src/i18n` kept identical to `frontend/src/i18n` (parity test).
+- Build: `cd app && npx expo prebuild --platform android --clean --no-install`, then in
+  `app/android`: `./gradlew assembleRelease` (JDK 21 + Android SDK 36). Release signing reads
+  `~/.govbot/keystore.properties` (plugin `app/plugins/withReleaseSigning.js`); the keystore is
+  never committed. Bump `version`/`versionCode` in `app/app.json`, publish the APK as a GitHub
+  Release and update `frontend/src/config/app.json`.
+- `mobile/` is the earlier Capacitor WebView shell; it is no longer built or shipped.
 - iOS needs Xcode + an Apple Developer account (not set up yet).
 
 ## 8. Quality bar

@@ -221,12 +221,68 @@ def _vector_kb(query_vec, k):
         .defer("source__raw_text")  # QA-08 — a whole act per row, never read here
     )
     scored = []
-    for chunk in rows:
+    # Stream rows: 13k+ legal chunks × 1536 floats would not fit in a 512 MB instance at once.
+    for chunk in rows.iterator(chunk_size=500):
         score = cosine(query_vec, chunk.embedding)
         if score >= min_score:
             scored.append((chunk, score))
     scored.sort(key=lambda pair: pair[1], reverse=True)
     return scored[: k * _KB_OVERFETCH]
+
+
+# More query tokens than this and the OR-of-ILIKEs costs more than the Python scan it replaces.
+_PREFILTER_MAX_TOKENS = 12
+_UNICODE_FOLD_PROBE = "SELECT UPPER(%s) = UPPER(%s)"
+_unicode_fold_ok: bool | None = None
+
+
+def _db_folds_unicode_case() -> bool:
+    """Ask the database once per process whether its case folding covers Cyrillic/Uzbek.
+
+    Django's ``icontains`` compiles to ``UPPER(text) LIKE UPPER(term)``. PostgreSQL folds
+    non-ASCII letters only under a Unicode ``LC_CTYPE``; with the ``C`` locale it is ASCII-only
+    (as SQLite always is), and a capitalised «Паспорт» would be silently dropped.
+    """
+    global _unicode_fold_ok
+    if _unicode_fold_ok is None:
+        from django.db import connection
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(_UNICODE_FOLD_PROBE, ["ўқпаспорт", "ЎҚПАСПОРТ"])
+                _unicode_fold_ok = bool(cursor.fetchone()[0])
+        except Exception:  # noqa: BLE001 — any doubt means: keep the exact Python scan
+            logger.exception("Unicode case-fold probe failed; KB prefilter disabled")
+            _unicode_fold_ok = False
+    return _unicode_fold_ok
+
+
+def _can_prefilter_in_sql(q_tokens: set[str]) -> bool:
+    """Whether KB chunks can be pre-selected by substring in SQL without losing any match.
+
+    Only on PostgreSQL whose case folding is verified to cover non-ASCII letters, and only
+    for short queries; otherwise the full Python scan runs (always the case on SQLite).
+    """
+    from django.db import connection
+
+    if connection.vendor != "postgresql" or len(q_tokens) > _PREFILTER_MAX_TOKENS:
+        return False
+    return _db_folds_unicode_case()
+
+
+def _any_term(q_tokens: set[str]):
+    """``text`` contains at least one query token (case-insensitive).
+
+    A superset of the chunks with a token overlap: ``_tokens`` folds every apostrophe to an
+    ASCII ``'`` that ``\\w+`` never includes, so each token is an unchanged run of characters
+    from the original text, i.e. a case-insensitive substring of it.
+    """
+    from django.db.models import Q
+
+    match = Q()
+    for token in sorted(q_tokens):
+        match |= Q(text__icontains=token)
+    return match
 
 
 def _keyword_kb(query, k):
@@ -244,6 +300,8 @@ def _keyword_kb(query, k):
         .select_related("source")
         .defer("embedding", "source__raw_text")
     )
+    if _can_prefilter_in_sql(q_tokens):
+        rows = rows.filter(_any_term(q_tokens))
     for chunk in rows.iterator(chunk_size=500):  # legal imports make this table large
         overlap = len(q_tokens & _tokens(chunk.text))
         if overlap:

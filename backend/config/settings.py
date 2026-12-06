@@ -186,8 +186,6 @@ REST_FRAMEWORK = {
         # Related-question chips for guests (cheap, keyword/embedding only) — own bucket so
         # it does not eat the chat allowance.
         "guest_related": env("GUEST_THROTTLE_RELATED", default="10/min"),
-        # D1 — Telegram bot, keyed by Telegram chat id.
-        "telegram": env("TELEGRAM_THROTTLE", default="20/hour"),
         # Stage 2 — payment-provider callbacks (per IP; generous, providers retry).
         "billing_webhook": env("BILLING_WEBHOOK_THROTTLE", default="600/min"),
     },
@@ -309,6 +307,10 @@ OPENAI_TEMPERATURE = env.float("OPENAI_TEMPERATURE", default=0.3)
 # for minutes before the breaker could open. Seconds per request / between stream chunks.
 OPENAI_TIMEOUT = env.float("OPENAI_TIMEOUT", default=30.0)
 OPENAI_MAX_RETRIES = env.int("OPENAI_MAX_RETRIES", default=1)
+# Reasoning models (e.g. gpt-6-luna): set to none|low|medium|high|xhigh|max. Non-empty switches the
+# request to reasoning parameters (reasoning_effort + max_completion_tokens, no temperature).
+# Empty (default) keeps the classic gpt-4o-mini parameters.
+OPENAI_REASONING_EFFORT = env("OPENAI_REASONING_EFFORT", default="").strip().lower()
 
 # ---------------------------------------------------------------------------
 # Chat input hardening (S3) + RAG retrieval knobs (B4)
@@ -342,13 +344,6 @@ CONVERSATION_RETENTION_DAYS = env.int("CONVERSATION_RETENTION_DAYS", default=0)
 ADMIN_CAN_READ_CONVERSATIONS = env.bool("ADMIN_CAN_READ_CONVERSATIONS", default=True)
 # E4 — a scenario whose verification is older than this is flagged as stale in the admin.
 SCENARIO_STALE_DAYS = env.int("SCENARIO_STALE_DAYS", default=90)
-
-# ---------------------------------------------------------------------------
-# D1 — Telegram bot (off until TELEGRAM_BOT_TOKEN is set)
-# ---------------------------------------------------------------------------
-TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
-# Secret Telegram echoes in X-Telegram-Bot-Api-Secret-Token; requests without it are refused.
-TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="")
 
 # ---------------------------------------------------------------------------
 # Stage 2 — billing (all optional; billing stays disabled until prices AND keys are set)

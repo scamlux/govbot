@@ -80,6 +80,22 @@ def test_delete_account_removes_user_conversations_and_tokens():
     assert refresh.status_code == 401
 
 
+def test_delete_account_revokes_every_session_once():
+    from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+    client, user, first = _login()
+    second = APIClient().post(
+        reverse("login"), {"email": user.email, "password": PASSWORD}, format="json"
+    ).json()
+    client.post(reverse("logout"), {"refresh": first["refresh"]}, format="json")  # already revoked
+    resp = client.post(reverse("me-delete"), {"password": PASSWORD}, format="json")
+    assert resp.status_code == 204
+    for tokens in (first, second):
+        refresh = APIClient().post(reverse("token-refresh"), {"refresh": tokens["refresh"]}, format="json")
+        assert refresh.status_code == 401
+    assert BlacklistedToken.objects.count() == OutstandingToken.objects.count()
+
+
 def test_last_admin_cannot_delete_self():
     client, admin, _ = _login(email="admin@example.com", is_staff=True)
     resp = client.post(reverse("me-delete"), {"password": PASSWORD}, format="json")
