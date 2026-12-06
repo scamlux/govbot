@@ -215,9 +215,12 @@ class DeleteAccountView(APIView):
             raise ValidationError(
                 {"detail": "The last administrator account cannot be deleted."}
             )
-        # Revoke every outstanding refresh token before the user row disappears.
-        for outstanding in OutstandingToken.objects.filter(user=user):
-            BlacklistedToken.objects.get_or_create(token=outstanding)
+        # Revoke every outstanding refresh token before the user row disappears, in one
+        # INSERT instead of a get_or_create per token.
+        pending = OutstandingToken.objects.filter(user=user, blacklistedtoken__isnull=True)
+        BlacklistedToken.objects.bulk_create(
+            [BlacklistedToken(token=token) for token in pending], ignore_conflicts=True
+        )
         user.delete()
         response = Response(status=status.HTTP_204_NO_CONTENT)
         cookies.clear_refresh_cookie(response)

@@ -12,6 +12,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from rest_framework.permissions import AllowAny
@@ -178,8 +179,13 @@ def statement(params):
     start, end = params.get("from"), params.get("to")
     if not isinstance(start, int) or not isinstance(end, int):
         raise RpcError(-32600)
+    # Filter in SQL instead of loading every Payme transaction into Python. A row without a
+    # stored time counts as time 0, exactly as before.
+    in_range = Q(payload__time__gte=start, payload__time__lte=end)
+    if start <= 0 <= end:
+        in_range |= ~Q(payload__has_key="time")
     rows = []
-    for tx in PaymentTransaction.objects.filter(provider="payme").order_by("id"):
+    for tx in PaymentTransaction.objects.filter(in_range, provider="payme").order_by("id"):
         paycom_time = int(tx.payload.get("time", 0))
         if start <= paycom_time <= end:
             rows.append({

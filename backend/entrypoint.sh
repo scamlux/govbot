@@ -18,6 +18,10 @@ python manage.py migrate --noinput
 echo "Ensuring cache table…"
 python manage.py createcachetable
 
+# Drop expired refresh tokens so the token_blacklist tables stop growing with every login.
+echo "Flushing expired refresh tokens…"
+python manage.py flushexpiredtokens || true
+
 echo "Seeding scenario catalog…"
 python manage.py seed_scenarios || true
 python manage.py apply_content_updates || true

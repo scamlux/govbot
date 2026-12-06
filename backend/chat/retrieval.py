@@ -221,12 +221,40 @@ def _vector_kb(query_vec, k):
         .defer("source__raw_text")  # QA-08 — a whole act per row, never read here
     )
     scored = []
-    for chunk in rows:
+    # Stream rows: 13k+ legal chunks × 1536 floats would not fit in a 512 MB instance at once.
+    for chunk in rows.iterator(chunk_size=500):
         score = cosine(query_vec, chunk.embedding)
         if score >= min_score:
             scored.append((chunk, score))
     scored.sort(key=lambda pair: pair[1], reverse=True)
     return scored[: k * _KB_OVERFETCH]
+
+
+def _can_prefilter_in_sql() -> bool:
+    """Whether the DB can pre-select KB chunks by substring without losing matches.
+
+    PostgreSQL ``ILIKE`` folds Unicode case, so it never drops a chunk whose tokens overlap
+    the query. SQLite ``LIKE`` folds ASCII only, so a capitalised Cyrillic word could be
+    missed there — local dev and tests keep the full Python scan.
+    """
+    from django.db import connection
+
+    return connection.vendor == "postgresql"
+
+
+def _any_term(q_tokens: set[str]):
+    """``text`` contains at least one query token (case-insensitive).
+
+    A superset of the chunks with a token overlap: ``_tokens`` folds every apostrophe to an
+    ASCII ``'`` that ``\\w+`` never includes, so each token is an unchanged run of characters
+    from the original text, i.e. a case-insensitive substring of it.
+    """
+    from django.db.models import Q
+
+    match = Q()
+    for token in sorted(q_tokens):
+        match |= Q(text__icontains=token)
+    return match
 
 
 def _keyword_kb(query, k):
@@ -244,6 +272,8 @@ def _keyword_kb(query, k):
         .select_related("source")
         .defer("embedding", "source__raw_text")
     )
+    if _can_prefilter_in_sql():
+        rows = rows.filter(_any_term(q_tokens))
     for chunk in rows.iterator(chunk_size=500):  # legal imports make this table large
         overlap = len(q_tokens & _tokens(chunk.text))
         if overlap:
