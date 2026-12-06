@@ -208,9 +208,9 @@ def _vector_kb(query_vec, k):
         keep = [(cid, sim) for cid, sim in pairs if sim >= min_score]
         chunks = {
             c.id: c
-            for c in KnowledgeChunk.objects.filter(
-                id__in=[cid for cid, _ in keep]
-            ).select_related("source")
+            for c in KnowledgeChunk.objects.filter(id__in=[cid for cid, _ in keep])
+            .select_related("source")
+            .defer("embedding", "source__raw_text")  # QA-08 — never read here
         }
         return [(chunks[cid], sim) for cid, sim in keep if cid in chunks]
 
@@ -218,6 +218,7 @@ def _vector_kb(query_vec, k):
         KnowledgeChunk.objects.filter(source__is_active=True)
         .exclude(embedding=[])
         .select_related("source")
+        .defer("source__raw_text")  # QA-08 — a whole act per row, never read here
     )
     scored = []
     for chunk in rows:
@@ -236,7 +237,13 @@ def _keyword_kb(query, k):
     if not q_tokens:
         return []
     scored = []
-    rows = KnowledgeChunk.objects.filter(source__is_active=True).select_related("source")
+    # QA-08 — the scan only needs chunk text + a few source fields; the source's raw_text
+    # (a whole act) and the chunk's embedding were dragged along for ~13k rows per question.
+    rows = (
+        KnowledgeChunk.objects.filter(source__is_active=True)
+        .select_related("source")
+        .defer("embedding", "source__raw_text")
+    )
     for chunk in rows.iterator(chunk_size=500):  # legal imports make this table large
         overlap = len(q_tokens & _tokens(chunk.text))
         if overlap:

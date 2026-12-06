@@ -87,10 +87,19 @@ def _get_conversation(user, pk) -> Conversation:
 
 
 def _history_payload(conversation) -> list[dict]:
-    return [
-        {"role": m.role, "content": m.content}
-        for m in conversation.messages.all()
-    ]
+    """The newest ``HISTORY_LIMIT`` messages, oldest first (QA-07).
+
+    The model only ever sees that many, so loading a long conversation in full on every
+    turn was wasted work. Newest-first + slice + reverse keeps the latest user question
+    last, which retrieval and language detection rely on.
+    """
+    recent = list(
+        conversation.messages.order_by("-created_at", "-id").values("role", "content")[
+            : services.HISTORY_LIMIT
+        ]
+    )
+    recent.reverse()
+    return [{"role": m["role"], "content": m["content"]} for m in recent]
 
 
 class _ThrottledChatView(APIView):
@@ -202,25 +211,37 @@ class MessageStreamView(_ThrottledChatView):
         snippets = services.retrieve_snippets(history, language)
         sources = services.sources_from_snippets(snippets)
 
-        def event_stream():
-            yield _sse("meta", {"user_message_id": user_msg.id, "language": language})
-            parts: list[str] = []
-            degraded = False
-            for chunk in services.stream_reply(
-                history, language, snippets=snippets, plain=plain
-            ):
-                degraded = degraded or isinstance(chunk, services.FallbackChunk)
-                parts.append(chunk)
-                yield _sse_data({"delta": chunk})
-            full = "".join(parts)
-            assistant_msg = Message.objects.create(
+        def save_reply(text: str, degraded: bool) -> Message:
+            msg = Message.objects.create(
                 conversation=conversation,
                 role=Message.ASSISTANT,
-                content=full,
+                content=text,
                 model=services.FALLBACK_MODEL if degraded else services.reply_model_label(),
                 sources=sources or None,  # B3
             )
             conversation.save(update_fields=["updated_at"])
+            return msg
+
+        def event_stream():
+            yield _sse("meta", {"user_message_id": user_msg.id, "language": language})
+            parts: list[str] = []
+            degraded = False
+            assistant_msg = None
+            try:
+                for chunk in services.stream_reply(
+                    history, language, snippets=snippets, plain=plain
+                ):
+                    degraded = degraded or isinstance(chunk, services.FallbackChunk)
+                    parts.append(chunk)
+                    yield _sse_data({"delta": chunk})
+                assistant_msg = save_reply("".join(parts), degraded)
+            finally:
+                # QA-06 — Stop, a closed tab or a sleeping phone closes this generator at a
+                # `yield`. Keep what was generated so the conversation never ends on two
+                # user turns in a row. No `yield` here: the generator is being closed.
+                if assistant_msg is None and parts:
+                    save_reply("".join(parts), degraded)
+            full = assistant_msg.content
             if sources:
                 yield _sse("sources", {"sources": sources})
             if degraded:

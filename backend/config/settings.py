@@ -305,6 +305,10 @@ OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-4o-mini")
 OPENAI_EMBEDDING_MODEL = env("OPENAI_EMBEDDING_MODEL", default="text-embedding-3-small")
 OPENAI_MAX_TOKENS = env.int("OPENAI_MAX_TOKENS", default=1200)
 OPENAI_TEMPERATURE = env.float("OPENAI_TEMPERATURE", default=0.3)
+# QA-04 — the SDK default (600 s, 2 retries) let one hung OpenAI call hold a gunicorn thread
+# for minutes before the breaker could open. Seconds per request / between stream chunks.
+OPENAI_TIMEOUT = env.float("OPENAI_TIMEOUT", default=30.0)
+OPENAI_MAX_RETRIES = env.int("OPENAI_MAX_RETRIES", default=1)
 
 # ---------------------------------------------------------------------------
 # Chat input hardening (S3) + RAG retrieval knobs (B4)

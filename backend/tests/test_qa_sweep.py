@@ -173,3 +173,138 @@ def test_register_accepts_unrelated_strong_password():
         format="json",
     )
     assert resp.status_code == 201
+
+
+# --------------------------------------------------------------------------- #
+# QA-04 — OpenAI client has an explicit timeout and retry budget
+# --------------------------------------------------------------------------- #
+def test_openai_client_uses_configured_timeout_and_retries(settings):
+    from chat import services
+
+    settings.OPENAI_API_KEY = "sk-test"
+    settings.OPENAI_TIMEOUT = 12.5
+    settings.OPENAI_MAX_RETRIES = 0
+    client = services._client()
+    assert client.timeout == 12.5
+    assert client.max_retries == 0
+
+
+# --------------------------------------------------------------------------- #
+# QA-05 — a request-specific 400 does not open the breaker for everyone
+# --------------------------------------------------------------------------- #
+def _openai_error(cls, status):
+    import httpx
+
+    request = httpx.Request("POST", "https://api.openai.com/v1/chat/completions")
+    if status is None:
+        return cls(request=request)
+    return cls("x", response=httpx.Response(status, request=request), body=None)
+
+
+def test_bad_request_degrades_without_opening_breaker(settings):
+    import openai
+
+    from chat import services
+
+    settings.LLM_COOLDOWN_SECONDS = 120
+    services._record_llm_failure(_openai_error(openai.BadRequestError, 400))
+    assert services.llm_breaker_open() is False
+
+
+@pytest.mark.parametrize(
+    "cls,status",
+    [("APIConnectionError", None), ("RateLimitError", 429), ("InternalServerError", 500)],
+)
+def test_provider_failures_open_breaker(settings, cls, status):
+    import openai
+
+    from chat import services
+
+    settings.LLM_COOLDOWN_SECONDS = 120
+    services._record_llm_failure(_openai_error(getattr(openai, cls), status))
+    assert services.llm_breaker_open() is True
+
+
+# --------------------------------------------------------------------------- #
+# QA-06 — a stream closed mid-answer still stores what was generated
+# --------------------------------------------------------------------------- #
+def test_stream_closed_midway_saves_partial_reply(auth_client):
+    from chat.models import Message
+
+    client, user = auth_client
+    conv = Conversation.objects.create(user=user, language="en")
+    resp = client.post(
+        reverse("message-stream", args=[conv.id]),
+        {"content": "Hello", "language": "en"},
+        format="json",
+    )
+    frames = iter(resp.streaming_content)
+    next(frames)  # meta
+    next(frames)  # first delta
+    next(frames)  # second delta
+    resp.close()  # client went away (Stop, closed tab, sleeping phone)
+    reply = Message.objects.get(conversation=conv, role=Message.ASSISTANT)
+    assert reply.content.strip()
+    assert len(reply.content.split()) == 2
+
+
+# --------------------------------------------------------------------------- #
+# QA-07 — only the newest HISTORY_LIMIT messages are loaded, oldest first
+# --------------------------------------------------------------------------- #
+def test_history_payload_is_newest_messages_in_order(auth_client):
+    from chat import services
+    from chat.models import Message
+    from chat.views import _history_payload
+
+    _, user = auth_client
+    conv = Conversation.objects.create(user=user, language="en")
+    for i in range(25):
+        role = Message.USER if i % 2 == 0 else Message.ASSISTANT
+        Message.objects.create(conversation=conv, role=role, content=f"m{i}")
+    history = _history_payload(conv)
+    assert len(history) == services.HISTORY_LIMIT
+    assert [m["content"] for m in history] == [f"m{i}" for i in range(15, 25)]
+    assert history[-1] == {"role": Message.USER, "content": "m24"}
+
+
+# --------------------------------------------------------------------------- #
+# QA-08 — the KB keyword scan never selects a source's raw_text
+# --------------------------------------------------------------------------- #
+def test_keyword_kb_scan_does_not_load_raw_text():
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    from chat import retrieval
+    from knowledge.models import KnowledgeChunk, KnowledgeSource
+
+    src = KnowledgeSource.objects.create(
+        title="Tax code", url="https://lex.uz/x", raw_text="article " * 5000
+    )
+    KnowledgeChunk.objects.create(
+        source=src, order=0, text="tax payment deadline", embedding=[0.1] * 8
+    )
+    with CaptureQueriesContext(connection) as ctx:
+        hits = retrieval._keyword_kb("tax deadline", 3)
+    assert hits and hits[0][0].source.title == "Tax code"
+    sql = " ".join(q["sql"] for q in ctx.captured_queries)
+    assert "raw_text" not in sql
+    assert '"embedding"' not in sql
+
+
+# --------------------------------------------------------------------------- #
+# QA-09 — the KB fetch guard refuses shared/CGNAT and v4-mapped private addresses
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize(
+    "address,public",
+    [("100.64.1.1", False), ("::ffff:10.0.0.1", False), ("198.18.0.1", False), ("8.8.8.8", True)],
+)
+def test_fetch_guard_rejects_non_global_addresses(monkeypatch, address, public):
+    import socket
+
+    from knowledge import fetch
+
+    family = socket.AF_INET6 if ":" in address else socket.AF_INET
+    monkeypatch.setattr(
+        fetch.socket, "getaddrinfo", lambda host, port: [(family, None, None, "", (address, 0))]
+    )
+    assert fetch.is_public_host("example.org") is public

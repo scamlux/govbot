@@ -18,9 +18,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from django.utils import timezone
+
 from . import services
 from .config import click_webhook_enabled
 from .models import Order, PaymentTransaction
+from .payme import TIMEOUT as OPEN_TX_TTL
 from .throttles import WebhookThrottle
 
 NOTES = {
@@ -93,6 +96,19 @@ def _prepare(data, order, tx):
         return _reply(data, -9)
     if not _amount_ok(data, order):
         return _reply(data, -2)
+    # QA-10 — the same order already has an open Payme transaction: refuse so Click does
+    # not charge the user a second time for one subscription period.
+    other_open = (
+        PaymentTransaction.objects.filter(
+            order=order,
+            state=PaymentTransaction.CREATED,
+            create_time__gt=timezone.now() - OPEN_TX_TTL,
+        )
+        .exclude(provider="click")
+        .exists()
+    )
+    if other_open:
+        return _reply(data, -9)
     tx = PaymentTransaction.objects.create(
         provider="click", provider_txn_id=str(data["click_trans_id"]), user=order.user,
         plan=order.plan, order=order, amount_tiyin=order.amount_tiyin,
@@ -119,6 +135,10 @@ def _complete(data, order, tx):
     if click_error < 0:  # Click reports the payment itself failed
         services.cancel_transaction(tx, None)
         return _reply(data, -9)
+    if order.status == Order.PAID:
+        # QA-10 — paid through another transaction since Prepare: never extend twice.
+        services.cancel_transaction(tx, None)
+        return _reply(data, -4)
     services.perform_transaction(tx)
     return _reply(data, 0, merchant_confirm_id=tx.pk)
 
