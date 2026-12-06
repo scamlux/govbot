@@ -11,7 +11,6 @@
    ========================================================================== */
 
 /* ---- 1. Brand accent (single look). Everything below reads --accent. ---- */
-:root   { --accent: #0A6E78; --accent-hover: #075A62; --accent-tint: #E6F3F4; }
 
 /* ---- 2. Tokens. ---- */
 :root,
@@ -97,10 +96,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 
 /* ---- 3. Glass sticky header (under the tricolour hairline) ---- */
 .navbar {
-  background: rgba(245, 246, 248, 0.74);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--civic-line);
 }
 .brand-name { font: 700 1.15rem/1 var(--font-display); letter-spacing: -0.02em; }
 .brand-mark { width: 28px; height: 28px; border: 0; border-radius: 0; background: none; display: inline-flex; }
@@ -108,19 +105,16 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .brand-mark svg { display: block; }
 .brand-sq-a { stroke: var(--accent); }
 .brand-sq-b { stroke: var(--civic-gold-deep); }
-.nav-link { color: var(--civic-ink); border-radius: 999px; padding: 0 12px; font-weight: 500; white-space: nowrap; }
+.nav-link { color: var(--civic-ink); padding: 0 12px; white-space: nowrap; }
 .nav-link:hover { background: rgba(0, 0, 0, 0.05); color: var(--civic-ink); }
-.nav-link.active { color: var(--accent-hover); background: var(--accent-tint); box-shadow: none; border-radius: 999px; font-weight: 600; }
+.nav-link.active { box-shadow: none; border-radius: 999px; }
 .tool-btn { border-radius: 999px; color: var(--ink-soft); }
 .tool-btn:hover { background: rgba(0, 0, 0, 0.05); }
 .tool-btn[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
 .nav-lang { border-left: 0; padding-left: 0; margin-left: 2px; }
-.lang-switcher { padding: 3px; gap: 2px; background: var(--surface-3); border-radius: 14px; }
-.lang-btn { min-width: 44px; border-radius: 11px; color: #424245; }
+.lang-btn { min-width: 44px; color: #424245; }
 .lang-btn:hover { background: rgba(255, 255, 255, 0.6); }
-.lang-btn.active { background: #FFFFFF; color: var(--civic-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .nav-cta.btn { padding: 0 20px; }
-.avatar-fallback { background: var(--accent); color: #FFFFFF; }
 @media (max-width: 960px) {
   .nav-links { background: rgba(245, 246, 248, 0.97); }
   .nav-link { border-radius: 0; }
@@ -133,7 +127,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .btn-lg { border-radius: 999px; }
 .btn-primary { background: var(--btn-bg); color: var(--btn-fg); }
 .btn-primary:hover:not(:disabled) { background: var(--btn-bg-hover); color: var(--btn-fg); }
-.btn-outline { background: #FFFFFF; border: 1px solid #D2D2D7; color: var(--civic-ink); }
+.btn-outline { border: 1px solid #D2D2D7; }
 .btn-outline:hover { background: #FFFFFF; border-color: var(--civic-ink); color: var(--civic-ink); }
 .btn-ghost { color: var(--civic-ink); }
 .btn-ghost:hover { background: rgba(0, 0, 0, 0.05); }
@@ -153,7 +147,7 @@ input::placeholder, textarea::placeholder { color: var(--civic-muted); opacity: 
   background: #FFFFFF; border: 1px solid var(--civic-line); border-radius: var(--civic-radius); box-shadow: none;
 }
 .kpi-tile, .status-card, .analytics-block { background: #FFFFFF; border: 1px solid var(--civic-line); border-radius: 22px; box-shadow: none; }
-a.card:hover, button.card:hover, .scenario-card:hover { background: #FFFFFF; border-color: var(--card-line-hover); box-shadow: var(--civic-shadow); }
+a.card:hover, button.card:hover, .scenario-card:hover { background: #FFFFFF; }
 .scenario-card { padding: 28px 24px; }
 .filter-pill { border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(0, 0, 0, 0.1); color: var(--civic-ink); }
 .filter-pill:hover { background: #FFFFFF; border-color: var(--civic-ink); }
@@ -171,9 +165,7 @@ a.card:hover, button.card:hover, .scenario-card:hover { background: #FFFFFF; bor
 .chat-sidebar { background: #FFFFFF; border-right: 1px solid var(--civic-line); }
 .conv-item:hover { background: var(--surface-2); }
 .conv-item.active { background: var(--accent-tint); color: var(--accent-hover); box-shadow: none; }
-.bubble-row.user .bubble { background: var(--accent); color: #FFFFFF; border-radius: 22px 22px 6px 22px; }
-.bubble-row.assistant .bubble { background: var(--bubble-bot); color: var(--civic-ink); border-radius: 22px 22px 22px 6px; }
-.chat-input-bar { background: #FFFFFF; border-radius: var(--civic-radius-input); border-color: var(--line-strong); }
+.chat-input-bar { border-color: var(--line-strong); }
 .chat-input-bar:focus-within { border-color: var(--accent); }
 .chat-send { border-radius: 999px; background: var(--accent); color: #FFFFFF; }
 .chat-send:hover:not(:disabled) { background: var(--accent-hover); }

@@ -7,15 +7,8 @@
    the border colour only), girih ornament in the hero at <= 6% opacity.
    Contrast checked by formula (docs/research/design-review-2026-10-29.md, Round 6).
    =========================================================================== */
-:root {
-  --st-container: 1248px;      /* 1200px content + 2 x 24px gutter */
-  --st-gutter: 24px;
-  --nav-h: 64px;
-  --chrome-h: calc(var(--bar-h) + var(--nav-h));
-  --focus-yellow: #ffbf47;
-  --focus-inner: #0b1e3f;
-  --card-shadow: 0 1px 2px rgba(11, 30, 63, 0.06), 0 2px 8px rgba(11, 30, 63, 0.04);
-  --col: 768px;                /* chat reading column */
+:root {      /* 1200px content + 2 x 24px gutter */
+  --focus-yellow: #ffbf47;                /* chat reading column */
 
   /* semantic tones: text / background / border (text pairs AA, border >= 3:1) */
   --info-ink: #0b3a7a;   --info-bg: #e8f0fb;   --info-line: #5d8ad0;
@@ -32,7 +25,6 @@
 }
 
 /* ---- Typography rhythm ---- */
-body { font-size: 1rem; line-height: 1.6; }
 p, li { overflow-wrap: break-word; }
 .markdown p, .bubble-md p, .scenario-body p, .st-section-sub, .st-card-text { max-width: 70ch; }
 h1, h2, h3, .st-card, .scenario-card, .st-situation-title, .st-cat-name, .scenario-card h3 {
@@ -60,7 +52,6 @@ html[data-a11y="high"] :is(a, button, input, select, textarea, summary, [tabinde
 }
 
 /* ---- Controls >= 44px ---- */
-.btn-sm { min-height: 44px; }
 
 .fb-btn, .conv-del, .seg-btn, .nav-burger, .nav-search { min-height: 44px; }
 .fb-btn, .conv-del { min-width: 44px; }
@@ -72,8 +63,6 @@ html[data-a11y="high"] :is(a, button, input, select, textarea, summary, [tabinde
 }
 
 .st-card:hover, .scenario-card:hover, .st-footer .help-line:hover { transform: none !important; box-shadow: var(--card-shadow); }
-.scenario-card:hover { border-color: var(--st-card-line-hover); }
-.btn:hover, .btn:active { transform: none; }
 
 /* ---- Notices (status = icon + label, never colour alone) ---- */
 .notice {
@@ -104,19 +93,15 @@ html[data-a11y="high"][data-theme="dark"] .notice { background: #000; color: #ff
 }
 
 /* ---- Shared page container ---- */
-.page { max-width: var(--st-container); padding: 48px var(--st-gutter) 80px; }
-.page.scenario-detail { max-width: 800px; }
 
 /* ---- Hero: girih ornament (<= 6% opacity), symmetric, no stock imagery ---- */
 
 /* ---- Catalog: 4 columns on wide screens, centred incomplete last row ---- */
-.scenario-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
-.scenario-card { flex: 0 0 calc((100% - 48px) / 3); }
+.scenario-grid { display: flex; flex-wrap: wrap; justify-content: center; }
 @media (min-width: 1280px) { .scenario-card { flex-basis: calc((100% - 72px) / 4); } }
 @media (max-width: 1023px) { .scenario-card { flex-basis: calc((100% - 24px) / 2); } }
 @media (max-width: 639px) { .scenario-card { flex-basis: 100%; } }
-.catalog .filter-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1000px; margin: 0 auto 40px; }
-.catalog .search-box { display: block; max-width: 640px; margin: 0 auto 24px; }
+.catalog .filter-row { display: flex; flex-wrap: wrap; }
 .scenario-card h3 { overflow-wrap: break-word; }
 
 /* ---- Scenario detail: neutral metadata strip + reminder ---- */
@@ -149,7 +134,6 @@ html[data-a11y="high"][data-theme="dark"] .notice { background: #000; color: #ff
 .auth-form .field { text-align: left; }
 
 /* ---- Profile: centred column, compact centred controls ---- */
-.page.profile { max-width: var(--st-container); }
 .profile > * { max-width: 720px; margin-inline: auto; }
 .profile .section-head { text-align: center; margin-bottom: 32px; }
 .profile .admin-card { margin-bottom: 24px; padding: 24px; }
@@ -198,21 +182,20 @@ html[data-a11y="high"] .btn-danger { background: #8f1d12; color: #fff; }
 .chat-layout-embedded .chat-toolbar, .chat-layout-embedded .chat-sidebar { display: none; }
 
 /* ---- Chat: centred in the shared container ---- */
-.chat-layout { display: block; height: calc(100dvh - var(--chrome-h)); background: var(--bg); }
+.chat-layout { display: block; }
 .chat-shell {
   display: flex; gap: 24px; height: 100%; max-width: var(--st-container); margin: 0 auto;
   padding: 16px var(--st-gutter) 0;
 }
 .chat-sidebar {
   width: 280px; height: calc(100% - 16px); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: var(--card-shadow); background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .chat-main {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; background: transparent;
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
 }
 .chat-toolbar {
   display: flex; align-items: center; gap: 12px; width: min(var(--col), 100%); margin: 0 auto; padding: 0 0 12px;
-  border-bottom: 1px solid var(--line);
 }
 .chat-toolbar-title { flex: 1; min-width: 0; font: 700 1.05rem/1.3 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .chat-toolbar-actions { display: flex; gap: 8px; flex: none; }
@@ -228,7 +211,6 @@ html[data-a11y="high"] .btn-danger { background: #8f1d12; color: #fff; }
 .chat-options { justify-content: flex-end; }
 .guest-banner { width: min(var(--col), 100%); max-width: none; }
 .bubble-row.user .bubble { max-width: 80%; }
-.bubble-row.assistant .notice { width: 100%; }
 .bubble-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
 .bubble-footer .msg-feedback { margin: 0; }
 .fb-reason { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex-basis: 100%; width: 100%; margin-top: 4px; }
