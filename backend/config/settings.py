@@ -186,8 +186,6 @@ REST_FRAMEWORK = {
         # Related-question chips for guests (cheap, keyword/embedding only) — own bucket so
         # it does not eat the chat allowance.
         "guest_related": env("GUEST_THROTTLE_RELATED", default="10/min"),
-        # D1 — Telegram bot, keyed by Telegram chat id.
-        "telegram": env("TELEGRAM_THROTTLE", default="20/hour"),
         # Stage 2 — payment-provider callbacks (per IP; generous, providers retry).
         "billing_webhook": env("BILLING_WEBHOOK_THROTTLE", default="600/min"),
     },
@@ -342,13 +340,6 @@ CONVERSATION_RETENTION_DAYS = env.int("CONVERSATION_RETENTION_DAYS", default=0)
 ADMIN_CAN_READ_CONVERSATIONS = env.bool("ADMIN_CAN_READ_CONVERSATIONS", default=True)
 # E4 — a scenario whose verification is older than this is flagged as stale in the admin.
 SCENARIO_STALE_DAYS = env.int("SCENARIO_STALE_DAYS", default=90)
-
-# ---------------------------------------------------------------------------
-# D1 — Telegram bot (off until TELEGRAM_BOT_TOKEN is set)
-# ---------------------------------------------------------------------------
-TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
-# Secret Telegram echoes in X-Telegram-Bot-Api-Secret-Token; requests without it are refused.
-TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="")
 
 # ---------------------------------------------------------------------------
 # Stage 2 — billing (all optional; billing stays disabled until prices AND keys are set)

@@ -404,7 +404,6 @@ class PublicConfigView(APIView):
                 "guest_chat": bool(getattr(settings, "GUEST_CHAT_ENABLED", False)),
                 "chat_mode": getattr(settings, "CHAT_MODE", "ai"),
                 "ai_mode": _ai_mode(),
-                "telegram_bot": bool(getattr(settings, "TELEGRAM_BOT_TOKEN", "")),
                 "billing_enabled": billing_config.billing_enabled(),
             }
         )

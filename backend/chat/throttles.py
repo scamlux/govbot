@@ -58,15 +58,3 @@ class GuestRelatedThrottle(AnonRateThrottle):
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
-
-
-class TelegramChatThrottle(SimpleRateThrottle):
-    """D1 — per Telegram chat id, so one chat cannot drain the budget."""
-
-    scope = "telegram"
-
-    def get_cache_key(self, request, view):
-        chat_id = getattr(request, "telegram_chat_id", None)
-        if chat_id is None:
-            return None
-        return self.cache_format % {"scope": self.scope, "ident": chat_id}

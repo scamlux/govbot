@@ -228,15 +228,14 @@ admin update and before a restore, so restores are undoable.
 - `GET /api/auth/me/export/` — JSON download of profile, conversations, messages, feedback (F3).
 - `GET /api/config/` — public, non-secret flags: `guest_chat`, `chat_mode`, `ai_mode`
   (`live`/`mock`/`catalog_only`/`degraded` — `degraded` while the LLM circuit breaker is
-  open), `telegram_bot`.
+  open), `billing_enabled`. (The Telegram bot and its `telegram_bot` flag were removed
+  2026-12-06 by owner decision.)
 - `GET /api/health/llm/` — public, secret-free LLM status for monitoring:
   `{llm_ok, last_error, breaker_open}`; `last_error` is only the exception class name
   (e.g. `RateLimitError`), never the message.
 - `POST /api/chat/guest/stream/` `{content, language, plain?, history[]}` — stateless guest
   SSE turn (B1). 404 unless `GUEST_CHAT_ENABLED`; IP-throttled (`GUEST_THROTTLE_*`); nothing
   persisted. `/api/chat/related/` is also open to guests only while guest chat is enabled.
-- `POST /api/telegram/webhook/` — Telegram bot (D1). 404 unless `TELEGRAM_BOT_TOKEN`; 403
-  without the `X-Telegram-Bot-Api-Secret-Token`; stateless; throttled per chat id.
 - Message endpoints accept `plain: true` (R5 simple language) and return/emit the reply
   `language` (A7 — detected from the question when confident).
 - `GET /api/scenarios/?audience=citizen|resident|tourist` — role filter (B3); search folds
@@ -447,7 +446,7 @@ admin update and before a restore, so restores are undoable.
 `GUEST_THROTTLE_GLOBAL` (300/day, one cap for all guests), `GUEST_THROTTLE_RELATED`
 (10/min), `NUM_PROXIES` (optional, unset),
 `CHAT_AUTODETECT_LANGUAGE`, `CONVERSATION_RETENTION_DAYS`, `ADMIN_CAN_READ_CONVERSATIONS`,
-`SCENARIO_STALE_DAYS`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_THROTTLE`,
+`SCENARIO_STALE_DAYS`,
 `LLM_COOLDOWN_SECONDS` (default 120; seconds to skip OpenAI after a failure, 0 = off). Billing (all optional, empty = disabled): `PAYME_MERCHANT_ID`, `PAYME_MERCHANT_KEY`, `PAYME_TEST_KEY`, `PAYME_CHECKOUT_URL` (sandbox `https://test.paycom.uz`), `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`, `CLICK_MERCHANT_USER_ID`, `BILLING_WEBHOOK_THROTTLE` (default 600/min).
 
 **Frontend** (`frontend/.env.example`): `VITE_API_BASE_URL` (`/api` in production — same-origin).
