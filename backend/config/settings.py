@@ -307,6 +307,10 @@ OPENAI_TEMPERATURE = env.float("OPENAI_TEMPERATURE", default=0.3)
 # for minutes before the breaker could open. Seconds per request / between stream chunks.
 OPENAI_TIMEOUT = env.float("OPENAI_TIMEOUT", default=30.0)
 OPENAI_MAX_RETRIES = env.int("OPENAI_MAX_RETRIES", default=1)
+# Reasoning models (e.g. gpt-6-luna): set to none|low|medium|high|xhigh|max. Non-empty switches the
+# request to reasoning parameters (reasoning_effort + max_completion_tokens, no temperature).
+# Empty (default) keeps the classic gpt-4o-mini parameters.
+OPENAI_REASONING_EFFORT = env("OPENAI_REASONING_EFFORT", default="").strip().lower()
 
 # ---------------------------------------------------------------------------
 # Chat input hardening (S3) + RAG retrieval knobs (B4)

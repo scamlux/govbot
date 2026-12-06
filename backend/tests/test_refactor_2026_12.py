@@ -99,7 +99,30 @@ def test_unicode_fold_probe_is_cached_and_safe(monkeypatch):
     assert retrieval._db_folds_unicode_case() is False  # a failing probe disables the prefilter
 
 
-@override_settings(OPENAI_MODEL="m", OPENAI_TEMPERATURE=0.3, OPENAI_MAX_TOKENS=1200)
+@override_settings(
+    OPENAI_MODEL="gpt-6-luna", OPENAI_REASONING_EFFORT="low", OPENAI_TEMPERATURE=0.3, OPENAI_MAX_TOKENS=1200
+)
+def test_completion_kwargs_for_a_reasoning_model():
+    payload = [{"role": "user", "content": "hi"}]
+    kwargs = services._completion_kwargs(payload, stream=True)
+    assert kwargs == {
+        "model": "gpt-6-luna",
+        "messages": payload,
+        "reasoning_effort": "low",
+        "max_completion_tokens": services.REASONING_MIN_COMPLETION_TOKENS,
+        "stream": True,
+    }
+    assert "temperature" not in kwargs and "max_tokens" not in kwargs
+
+
+@override_settings(OPENAI_REASONING_EFFORT="medium", OPENAI_MAX_TOKENS=8000)
+def test_reasoning_budget_never_below_configured_max():
+    assert services._completion_kwargs([])["max_completion_tokens"] == 8000
+
+
+@override_settings(
+    OPENAI_MODEL="m", OPENAI_TEMPERATURE=0.3, OPENAI_MAX_TOKENS=1200, OPENAI_REASONING_EFFORT=""
+)
 def test_completion_kwargs_match_the_previous_inline_calls():
     payload = [{"role": "user", "content": "hi"}]
     assert services._completion_kwargs(payload) == {

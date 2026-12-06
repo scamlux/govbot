@@ -434,7 +434,9 @@ admin update and before a restore, so restores are undoable.
 **Backend** (`backend/.env.example`): `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`,
 `DATABASE_URL` (or `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST`
 / `POSTGRES_PORT`), `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`,
-`OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `OPENAI_TIMEOUT` (default 30 s), `OPENAI_MAX_RETRIES`
+`OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `OPENAI_REASONING_EFFORT` (empty = classic model;
+set for reasoning models such as `gpt-6-luna`: sends `reasoning_effort` + `max_completion_tokens` ≥ 4000
+and no `temperature`), `OPENAI_TIMEOUT` (default 30 s), `OPENAI_MAX_RETRIES`
 (default 1), `AUTH_THROTTLE` (10/min per IP), `AUTH_EMAIL_THROTTLE` (5/min per login email),
 `FRONTEND_ORIGIN`, `ACCESS_TOKEN_LIFETIME_MIN`,
 `REFRESH_TOKEN_LIFETIME_DAYS`, `CHAT_THROTTLE_BURST`, `CHAT_THROTTLE_SUSTAINED`,

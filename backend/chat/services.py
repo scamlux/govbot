@@ -515,18 +515,28 @@ def _client():
     )
 
 
+# Reasoning tokens are billed and counted inside max_completion_tokens; with the classic 1200
+# budget a reasoning model can spend it all thinking and return an empty answer.
+REASONING_MIN_COMPLETION_TOKENS = 4000
+
+
 def _completion_kwargs(payload: list[dict], *, stream: bool = False) -> dict:
     """The Chat Completions arguments shared by the plain and streaming replies.
 
-    One place to adapt when the model changes (e.g. a reasoning model that wants
-    ``max_completion_tokens`` instead of ``max_tokens`` and no ``temperature``).
+    Classic models (gpt-4o-mini): ``temperature`` + ``max_tokens``. Reasoning models
+    (``OPENAI_REASONING_EFFORT`` set, e.g. gpt-6-luna): ``reasoning_effort`` +
+    ``max_completion_tokens`` and no ``temperature``, which reasoning models reject.
     """
-    kwargs = {
-        "model": settings.OPENAI_MODEL,
-        "messages": payload,
-        "temperature": settings.OPENAI_TEMPERATURE,
-        "max_tokens": settings.OPENAI_MAX_TOKENS,
-    }
+    effort = getattr(settings, "OPENAI_REASONING_EFFORT", "")
+    kwargs = {"model": settings.OPENAI_MODEL, "messages": payload}
+    if effort:
+        kwargs["reasoning_effort"] = effort
+        kwargs["max_completion_tokens"] = max(
+            settings.OPENAI_MAX_TOKENS, REASONING_MIN_COMPLETION_TOKENS
+        )
+    else:
+        kwargs["temperature"] = settings.OPENAI_TEMPERATURE
+        kwargs["max_tokens"] = settings.OPENAI_MAX_TOKENS
     if stream:
         kwargs["stream"] = True
     return kwargs
