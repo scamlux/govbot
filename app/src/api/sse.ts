@@ -40,6 +40,7 @@ export const emptyStreamResult = (): StreamResult => ({
 export function createSseParser(handlers: StreamHandlers = {}) {
   let buffer = "";
   let result = emptyStreamResult();
+  let sawDone = false;
 
   function handleFrame(frame: string): void {
     let event = "message";
@@ -76,6 +77,7 @@ export function createSseParser(handlers: StreamHandlers = {}) {
       }
       handlers.onStatus?.(payload);
     } else if (event === "done") {
+      sawDone = true;
       result = {
         ...result,
         assistantMessageId:
@@ -109,6 +111,10 @@ export function createSseParser(handlers: StreamHandlers = {}) {
     },
     get result(): StreamResult {
       return result;
+    },
+    /** QA-12 — true once the server's `done` frame arrived (the answer is complete). */
+    get completed(): boolean {
+      return sawDone;
     },
   };
 }

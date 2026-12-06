@@ -50,6 +50,15 @@ describe("streamMessage", () => {
     expect(deltas).toEqual(["Hi"]);
   });
 
+  it("treats a body that closes before `done` as an interrupted stream, not an answer (QA-12)", async () => {
+    mockStreamingFetch.mockResolvedValue(sse(200, ['event: delta\ndata: {"delta":"Pasport "}\n\n']));
+    const deltas: string[] = [];
+    const call = streamMessage(7, "hello", "ru", { onDelta: (text) => deltas.push(text) });
+    await expect(call).rejects.toMatchObject({ status: 0, code: "interrupted" });
+    await expect(call).rejects.toBeInstanceOf(ApiError);
+    expect(deltas).toEqual(["Pasport "]); // the partial still reached the UI before the error
+  });
+
   it("surfaces a non-2xx stream open as an ApiError with the status", async () => {
     mockStreamingFetch.mockResolvedValue({ ok: false, status: 406, text: async () => JSON.stringify({ detail: "Could not satisfy the request Accept header." }), body: null });
     await expect(streamMessage(7, "hello", "ru")).rejects.toMatchObject({ status: 406 });
