@@ -1,4 +1,5 @@
 import json
+from typing import NamedTuple
 
 from django.conf import settings
 from django.db.models import Count
@@ -119,34 +120,51 @@ class _ThrottledChatView(APIView):
             language = "uz"
         raise Throttled(wait=wait, detail=THROTTLE_MESSAGE[language])
 
+    def start_turn(self, request, pk) -> "_Turn | Response":
+        """Shared pre-flight for a signed-in chat turn (plain and streaming endpoints).
 
-class MessageCreateView(_ThrottledChatView):
-    """Persist a user message, call the AI, persist + return the assistant reply (JSON)."""
-
-    def post(self, request, pk):
+        Validates the message, resolves the reply language, enforces the plan limit BEFORE
+        anything is stored or sent to the LLM (returns the 402 Response), then stores the
+        user message and retrieves grounding once for both the prompt and the sources.
+        """
         conversation = _get_conversation(request.user, pk)
         serializer = CreateMessageSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         content = serializer.validated_data["content"]
-        language = reply_language(
-            content, serializer.validated_data.get("language") or conversation.language
-        )
+        requested = serializer.validated_data.get("language") or conversation.language
+        language = reply_language(content, requested)
         plain = serializer.validated_data.get("plain", False)
 
         decision = check_question_allowed(request.user)
-        if not decision.allowed:  # Stage 2 — plan limit, checked BEFORE anything is stored/sent to the LLM
-            return limit_response(
-                decision, serializer.validated_data.get("language") or conversation.language
-            )
+        if not decision.allowed:  # Stage 2 — plan limit
+            return limit_response(decision, requested)
 
         user_msg = Message.objects.create(
             conversation=conversation, role=Message.USER, content=content
         )
         conversation.ensure_title(content)
-
         history = _history_payload(conversation)
-        # B1 — retrieve grounding once, reuse for the prompt and for the response sources.
-        snippets = services.retrieve_snippets(history, language)
+        snippets = services.retrieve_snippets(history, language)  # B1 — once per turn
+        return _Turn(conversation, user_msg, language, plain, history, snippets)
+
+
+class _Turn(NamedTuple):
+    conversation: Conversation
+    user_msg: Message
+    language: str
+    plain: bool
+    history: list[dict]
+    snippets: list[dict]
+
+
+class MessageCreateView(_ThrottledChatView):
+    """Persist a user message, call the AI, persist + return the assistant reply (JSON)."""
+
+    def post(self, request, pk):
+        turn = self.start_turn(request, pk)
+        if isinstance(turn, Response):
+            return turn  # plan limit (402)
+        conversation, user_msg, language, plain, history, snippets = turn
         reply = services.generate_reply(history, language, snippets=snippets, plain=plain)
         sources = reply.get("sources") or []
         assistant_msg = Message.objects.create(
@@ -186,29 +204,10 @@ class MessageStreamView(_ThrottledChatView):
     content_negotiation_class = StreamContentNegotiation  # QA-02 — no 406 on SSE Accept
 
     def post(self, request, pk):
-        conversation = _get_conversation(request.user, pk)
-        serializer = CreateMessageSerializer(data=request.data, context={"request": request})
-        serializer.is_valid(raise_exception=True)
-        content = serializer.validated_data["content"]
-        language = reply_language(
-            content, serializer.validated_data.get("language") or conversation.language
-        )
-        plain = serializer.validated_data.get("plain", False)
-
-        decision = check_question_allowed(request.user)
-        if not decision.allowed:  # Stage 2 — plan limit, checked BEFORE anything is stored/sent to the LLM
-            return limit_response(
-                decision, serializer.validated_data.get("language") or conversation.language
-            )
-
-        user_msg = Message.objects.create(
-            conversation=conversation, role=Message.USER, content=content
-        )
-        conversation.ensure_title(content)
-        history = _history_payload(conversation)
-        # B1 — retrieve grounding once, before streaming, so we can both ground the prompt
-        # and emit the sources frame.
-        snippets = services.retrieve_snippets(history, language)
+        turn = self.start_turn(request, pk)
+        if isinstance(turn, Response):
+            return turn  # plan limit (402), before the stream starts
+        conversation, user_msg, language, plain, history, snippets = turn
         sources = services.sources_from_snippets(snippets)
 
         def save_reply(text: str, degraded: bool) -> Message:

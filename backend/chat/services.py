@@ -402,16 +402,18 @@ def build_payload(
     return payload
 
 
-def catalog_only_reply(snippets: list[dict] | None, language: str) -> str:
-    """E5 — a deterministic answer built purely from catalog matches (no LLM)."""
+def _catalog_links_reply(
+    snippets: list[dict] | None, language: str, intro: dict, empty: dict
+) -> str:
+    """A deterministic answer listing the matched catalog scenarios (one link each)."""
     lang = _lang(language)
     items = [
         s for s in (snippets or [])
         if (s.get("origin") or "scenario") == "scenario" and s.get("slug")
     ]
     if not items:
-        return CATALOG_ONLY_EMPTY[lang]
-    lines = [CATALOG_ONLY_INTRO[lang], ""]
+        return empty[lang]
+    lines = [intro[lang], ""]
     seen = set()
     for snip in items:
         if snip["slug"] in seen:
@@ -419,6 +421,11 @@ def catalog_only_reply(snippets: list[dict] | None, language: str) -> str:
         seen.add(snip["slug"])
         lines.append(f"- [{snip.get('title') or snip['slug']}](/scenarios/{snip['slug']})")
     return "\n".join(lines)
+
+
+def catalog_only_reply(snippets: list[dict] | None, language: str) -> str:
+    """E5 — a deterministic answer built purely from catalog matches (no LLM)."""
+    return _catalog_links_reply(snippets, language, CATALOG_ONLY_INTRO, CATALOG_ONLY_EMPTY)
 
 
 def _cooldown_seconds() -> int:
@@ -485,21 +492,7 @@ def llm_status() -> dict:
 
 def fallback_reply(snippets: list[dict] | None, language: str) -> str:
     """Deterministic catalog answer shown when the LLM is unavailable (localized notice)."""
-    lang = _lang(language)
-    items = [
-        s for s in (snippets or [])
-        if (s.get("origin") or "scenario") == "scenario" and s.get("slug")
-    ]
-    if not items:
-        return FALLBACK_EMPTY[lang]
-    lines = [FALLBACK_INTRO[lang], ""]
-    seen = set()
-    for snip in items:
-        if snip["slug"] in seen:
-            continue
-        seen.add(snip["slug"])
-        lines.append(f"- [{snip.get('title') or snip['slug']}](/scenarios/{snip['slug']})")
-    return "\n".join(lines)
+    return _catalog_links_reply(snippets, language, FALLBACK_INTRO, FALLBACK_EMPTY)
 
 
 def _degraded_reply(snippets, lang, sources) -> dict:
@@ -520,6 +513,23 @@ def _client():
         timeout=settings.OPENAI_TIMEOUT,  # QA-04
         max_retries=settings.OPENAI_MAX_RETRIES,
     )
+
+
+def _completion_kwargs(payload: list[dict], *, stream: bool = False) -> dict:
+    """The Chat Completions arguments shared by the plain and streaming replies.
+
+    One place to adapt when the model changes (e.g. a reasoning model that wants
+    ``max_completion_tokens`` instead of ``max_tokens`` and no ``temperature``).
+    """
+    kwargs = {
+        "model": settings.OPENAI_MODEL,
+        "messages": payload,
+        "temperature": settings.OPENAI_TEMPERATURE,
+        "max_tokens": settings.OPENAI_MAX_TOKENS,
+    }
+    if stream:
+        kwargs["stream"] = True
+    return kwargs
 
 
 def generate_reply(
@@ -556,12 +566,7 @@ def generate_reply(
 
     payload = build_payload(messages, lang, snippets=snippets, plain=plain)
     try:
-        response = _client().chat.completions.create(
-            model=settings.OPENAI_MODEL,
-            messages=payload,
-            temperature=settings.OPENAI_TEMPERATURE,
-            max_tokens=settings.OPENAI_MAX_TOKENS,
-        )
+        response = _client().chat.completions.create(**_completion_kwargs(payload))
         choice = response.choices[0]
         usage = getattr(response, "usage", None)
         _record_llm_success()
@@ -612,13 +617,7 @@ def stream_reply(
     payload = build_payload(messages, lang, snippets=snippets, plain=plain)
     started = False
     try:
-        stream = _client().chat.completions.create(
-            model=settings.OPENAI_MODEL,
-            messages=payload,
-            temperature=settings.OPENAI_TEMPERATURE,
-            max_tokens=settings.OPENAI_MAX_TOKENS,
-            stream=True,
-        )
+        stream = _client().chat.completions.create(**_completion_kwargs(payload, stream=True))
         for chunk in stream:
             delta = chunk.choices[0].delta
             if delta and delta.content:
