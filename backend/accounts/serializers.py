@@ -2,6 +2,7 @@ from functools import lru_cache
 
 from django.contrib.auth.password_validation import (
     CommonPasswordValidator,
+    UserAttributeSimilarityValidator,
 )
 from django.contrib.auth.password_validation import (
     validate_password as django_validate_password,
@@ -136,6 +137,14 @@ class RegisterSerializer(serializers.Serializer):
         email, password = attrs.get("email", ""), attrs.get("password", "")
         local = email.split("@")[0]
         if len(local) >= 3 and (password.lower() == local or password.lower() == email):
+            raise serializers.ValidationError({"password": [msg("password_similar", self.lang)]})
+        # QA-03 — near copies too ("name" + "domain", "name2026"…), with our localized text
+        # instead of Django's English one.
+        try:
+            UserAttributeSimilarityValidator(user_attributes=("email",)).validate(
+                password, user=User(email=email)
+            )
+        except DjangoValidationError:
             raise serializers.ValidationError({"password": [msg("password_similar", self.lang)]})
         # Run Django's configured validators too (AUTH_PASSWORD_VALIDATORS), so the API
         # can never be looser than the admin. Their messages are only a fallback.

@@ -15,6 +15,7 @@ from billing.limits import check_question_allowed, limit_response
 
 from . import retrieval, safety, services
 from .models import Conversation, Message, MessageFeedback
+from .negotiation import StreamContentNegotiation
 from .serializers import (
     ConversationDetailSerializer,
     ConversationListSerializer,
@@ -173,6 +174,8 @@ class MessageStreamView(_ThrottledChatView):
       event: done     -> {"assistant_message_id": ..., "content": "..."}
     """
 
+    content_negotiation_class = StreamContentNegotiation  # QA-02 — no 406 on SSE Accept
+
     def post(self, request, pk):
         conversation = _get_conversation(request.user, pk)
         serializer = CreateMessageSerializer(data=request.data, context={"request": request})
@@ -309,6 +312,7 @@ class GuestMessageStreamView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes = []
+    content_negotiation_class = StreamContentNegotiation  # QA-02 — no 406 on SSE Accept
     # Order matters: the shared global counter is checked LAST and only charged when the
     # per-IP limits passed (see check_throttles), so one abusive IP cannot burn the whole
     # guests' daily budget with requests that were already refused.
