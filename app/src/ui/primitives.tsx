@@ -330,7 +330,7 @@ export function SearchField({ value, onChangeText, placeholder, ...rest }: TextI
 }
 
 /** Labeled text field used in auth sheets. */
-export function Field({ label, trailing, focused, ...rest }: TextInputProps & { label: string; trailing?: ReactNode; focused?: boolean }) {
+export function Field({ label, trailing, focused, error, ...rest }: TextInputProps & { label: string; trailing?: ReactNode; focused?: boolean; error?: string | null }) {
   const { palette, appTextScale } = useA11y();
   return (
     <View style={{ gap: 6 }}>
@@ -345,17 +345,23 @@ export function Field({ label, trailing, focused, ...rest }: TextInputProps & { 
           paddingLeft: 16,
           paddingRight: 6,
           borderWidth: 2,
-          borderColor: focused ? palette.accent : "transparent",
+          borderColor: error ? palette.danger : focused ? palette.accent : "transparent",
         }}
       >
         <TextInput
           {...rest}
           accessibilityLabel={label}
+          accessibilityHint={error ?? undefined}
           placeholderTextColor={palette.muted}
           style={{ flex: 1, minWidth: 0, fontSize: 17 * appTextScale, color: palette.ink, paddingVertical: 12 }}
         />
         {trailing}
       </View>
+      {error ? (
+        <T variant="footnote" weight="600" color={palette.danger} accessibilityLiveRegion="polite">
+          {error}
+        </T>
+      ) : null}
     </View>
   );
 }

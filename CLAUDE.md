@@ -404,7 +404,9 @@ admin update and before a restore, so restores are undoable.
   that apply at once, data export / delete, sign-out.
 - **Android app card:** `config/app.json` (version, size, SHA-256, release URL) feeds `AppDownloadCard`
   (landing, `/how`, footer link); hidden when running standalone; iOS line when on iOS.
-  Release assets live on GitHub Releases (`v2.0.0` = `GovBot-2.0.apk`, 50 MB, Android 7+).
+  Release assets live on GitHub Releases (`v2.0.1` = `GovBot-2.0.1.apk`, 77 MB, arm64 + armeabi-v7a,
+  Android 7+). The Expo app's SSE client must send `Accept: text/event-stream, */*;q=0.8`: DRF negotiates
+  the renderer before auth and answers a bare `text/event-stream` with 406 (the 2.0.0 chat bug).
 - **Embeddable widget (D2):** `<script src="https://<site>/widget.js" data-lang="ru" async>`
   adds a floating button that opens `/embed` (guest chat, no site chrome) in an iframe.
   Always guest, even for signed-in visitors. Only `/embed` may be framed by other sites

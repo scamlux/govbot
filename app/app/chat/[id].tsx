@@ -44,7 +44,8 @@ export default function ChatScreen() {
 
   const [plain, setPlain] = useState(plainDefault);
   const [draft, setDraft] = useState(prefill ?? "");
-  const session = useChatSession({ routeId, lang, plain });
+  const guestAllowed = config.data?.guest_chat === true;
+  const session = useChatSession({ routeId, lang, plain, guestAllowed });
   const { state } = session;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const autoSent = useRef(false);
@@ -61,14 +62,18 @@ export default function ChatScreen() {
     }
   }, [routeId, user, config.data, router, prefill]);
 
+  // Auto-send a carried question only once we know the turn can succeed: signed in, or
+  // a guest with the server's guest flag confirmed. (A failed config fetch keeps the
+  // question in the composer instead of firing it at a 404.)
+  const canSend = Boolean(user) || guestAllowed;
   useEffect(() => {
-    if (autoSend === "1" && prefill && !autoSent.current && config.isFetched) {
+    if (autoSend === "1" && prefill && !autoSent.current && canSend) {
       autoSent.current = true;
       setDraft("");
       void session.send(prefill);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoSend, prefill, config.isFetched]);
+  }, [autoSend, prefill, canSend]);
 
   useEffect(() => () => void stopSpeaking(), []);
 
@@ -156,9 +161,9 @@ export default function ChatScreen() {
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center", padding: 12, borderRadius: 16, backgroundColor: palette.accentTint }}>
               <View style={{ flex: 1 }}>
                 <T variant="footnote" weight="700" color={palette.accentPressed}>{t("chat.guestTitle")}</T>
-                <T variant="footnote" color="#3A3A3C">{t("chat.guestNote")}</T>
+                <T variant="footnote" color="#3A3A3C">{t("m.chat.guestNote")}</T>
               </View>
-              <Button size="md" tone="primary" label={t("chat.guestSignIn")} onPress={() => router.push("/auth")} style={{ paddingHorizontal: 12 }} />
+              <Button size="md" tone="primary" label={t("m.chat.guestSignIn")} onPress={() => router.push("/auth")} style={{ paddingHorizontal: 12 }} />
             </View>
           ) : null}
 

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { authErrorKey, type AuthMode as Mode } from "../src/domain/authErrors";
+import { describeAuthError, type AuthErrorView, type AuthMode as Mode } from "../src/domain/authErrors";
 import { useAuth } from "../src/auth/AuthProvider";
 import { useLang } from "../src/i18n/useLang";
 import { haptics } from "../src/native/haptics";
@@ -35,6 +35,7 @@ export default function AuthSheet() {
   const [focus, setFocus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<AuthErrorView["fields"]>({});
   const [open, setOpen] = useState(true);
 
   const close = () => {
@@ -51,8 +52,9 @@ export default function AuthSheet() {
 
   const submit = async () => {
     setError(null);
-    if (!EMAIL_RE.test(email.trim())) return setError(t("m.auth.emailInvalid"));
-    if (password.length < MIN_PASSWORD) return setError(t("m.auth.passwordShort"));
+    setFieldErrors({});
+    if (!EMAIL_RE.test(email.trim())) return setFieldErrors({ email: t("m.auth.emailInvalid") });
+    if (password.length < MIN_PASSWORD) return setFieldErrors({ password: t("m.auth.passwordShort") });
     setBusy(true);
     try {
       if (mode === "login") await login(email.trim(), password);
@@ -62,7 +64,9 @@ export default function AuthSheet() {
       close();
     } catch (e) {
       void haptics.warning();
-      setError(t(authErrorKey(e, mode)));
+      const view = describeAuthError(e, mode);
+      setFieldErrors(view.fields);
+      setError(view.generalKey ? t(view.generalKey) : view.generalText);
     } finally {
       setBusy(false);
     }
@@ -80,6 +84,7 @@ export default function AuthSheet() {
           void haptics.selection();
           setMode(value);
           setError(null);
+          setFieldErrors({});
         }}
         style={{ flex: 1, minHeight: 42, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: selected ? "#FFFFFF" : "transparent", shadowColor: "#000", shadowOpacity: selected ? 0.1 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 2 }, elevation: selected ? 2 : 0 }}
       >
@@ -105,12 +110,13 @@ export default function AuthSheet() {
         </View>
 
         {mode === "register" ? (
-          <Field label={t("m.auth.fullName")} value={fullName} onChangeText={setFullName} focused={focus === "name"} onFocus={() => setFocus("name")} autoComplete="name" textContentType="name" />
+          <Field label={t("m.auth.fullName")} value={fullName} onChangeText={setFullName} focused={focus === "name"} onFocus={() => setFocus("name")} autoComplete="name" textContentType="name" error={fieldErrors.full_name} />
         ) : null}
         <Field
           label={t("m.auth.email")}
           value={email}
           onChangeText={setEmail}
+          error={fieldErrors.email}
           focused={focus === "email"}
           onFocus={() => setFocus("email")}
           keyboardType="email-address"
@@ -122,6 +128,7 @@ export default function AuthSheet() {
           label={t("m.auth.password")}
           value={password}
           onChangeText={setPassword}
+          error={fieldErrors.password}
           focused={focus === "password"}
           onFocus={() => setFocus("password")}
           secureTextEntry={!showPassword}

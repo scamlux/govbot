@@ -1,6 +1,7 @@
 import { ApiError, PlanLimitError } from "../src/api/errors";
 import type { Plan, ScenarioDetail } from "../src/api/types";
-import { authErrorKey } from "../src/domain/authErrors";
+import { authErrorKey, describeAuthError } from "../src/domain/authErrors";
+import { chatErrorMessage } from "../src/domain/chatErrors";
 import { categoryStyle } from "../src/domain/categories";
 import { bucketFor, daysUntil, greetingKey } from "../src/domain/dates";
 import { canOpenPaywall, checkoutUrl, formatPrice, paywallMode, purchasablePlans } from "../src/domain/paywall";
@@ -44,9 +45,41 @@ describe("paywall gating", () => {
 describe("auth errors", () => {
   it("maps credentials, network and generic failures to localized keys", () => {
     expect(authErrorKey(new ApiError(401, null, "x"), "login")).toBe("auth.invalidCredentials");
-    expect(authErrorKey(new ApiError(0, "network", "x"), "login")).toBe("m.auth.network");
-    expect(authErrorKey(new ApiError(500, null, "x"), "register")).toBe("auth.registerFailed");
+    expect(authErrorKey(new ApiError(0, "network", "x"), "login")).toBe("auth.networkError");
+    expect(authErrorKey(new ApiError(0, "timeout", "x"), "login")).toBe("auth.networkError");
+    expect(authErrorKey(new ApiError(429, null, "x"), "register")).toBe("auth.tooManyAttempts");
+    expect(authErrorKey(new ApiError(502, null, "x"), "register")).toBe("auth.serverError");
     expect(authErrorKey(new Error("?"), "login")).toBe("auth.loginFailed");
+  });
+
+  it("shows the backend's localized sign-up errors under their fields", () => {
+    const body = { email: ["Аккаунт с этим email уже есть."], password: ["Пароль слишком короткий."] };
+    const view = describeAuthError(new ApiError(400, null, "", body), "register");
+    expect(view.fields).toEqual({ email: "Аккаунт с этим email уже есть.", password: "Пароль слишком короткий." });
+    expect(view.generalKey).toBeNull();
+    expect(view.generalText).toBeNull();
+  });
+
+  it("falls back to a generic line for an unknown 400 and keeps server sentences", () => {
+    expect(describeAuthError(new ApiError(400, null, "", { other: ["x"] }), "register").generalKey).toBe("auth.registerFailed");
+    const view = describeAuthError(new ApiError(400, null, "", { non_field_errors: ["Нельзя."] }), "register");
+    expect(view.generalText).toBe("Нельзя.");
+    expect(view.generalKey).toBeNull();
+  });
+});
+
+describe("chat errors", () => {
+  const t = (key: string) => key;
+  it("never shows raw transport text to the user", () => {
+    expect(chatErrorMessage(new ApiError(0, "timeout", "Request timed out"), t)).toBe("m.chat.networkError");
+    expect(chatErrorMessage(new ApiError(502, null, "Request failed with status 502"), t)).toBe("m.states.errorBody");
+    expect(chatErrorMessage(new ApiError(200, "bad_body", "Unexpected response body"), t)).toBe("m.states.errorBody");
+    expect(chatErrorMessage(new ApiError(404, null, "Not found."), t)).toBe("m.chat.signInPrompt");
+    expect(chatErrorMessage(new Error("boom"), t)).toBe("m.common.error");
+  });
+
+  it("passes the backend's localized throttle message through", () => {
+    expect(chatErrorMessage(new ApiError(429, null, "Слишком много запросов."), t)).toBe("Слишком много запросов.");
   });
 });
 

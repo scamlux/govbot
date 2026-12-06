@@ -18,6 +18,35 @@ export function configureNotifications(): void {
   });
 }
 
+function slugOf(response: Notifications.NotificationResponse | null): string | null {
+  const slug = response?.notification.request.content.data?.slug;
+  return typeof slug === "string" && slug ? slug : null;
+}
+
+/**
+ * Call once from the root layout: fires `handler(slug)` when the user taps a reminder,
+ * including the tap that cold-started the app. Returns the unsubscribe.
+ */
+export function onReminderOpened(handler: (slug: string) => void): () => void {
+  let active = true;
+  let lastId: string | null = null;
+  const deliver = (response: Notifications.NotificationResponse | null) => {
+    const id = response?.notification.request.identifier ?? null;
+    const slug = slugOf(response);
+    if (!active || !slug || id === lastId) return;
+    lastId = id;
+    handler(slug);
+  };
+  Notifications.getLastNotificationResponseAsync()
+    .then(deliver)
+    .catch(() => undefined);
+  const subscription = Notifications.addNotificationResponseReceivedListener(deliver);
+  return () => {
+    active = false;
+    subscription.remove();
+  };
+}
+
 async function ensureChannel(): Promise<void> {
   if (Platform.OS !== "android") return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {

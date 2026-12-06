@@ -47,8 +47,8 @@ Needs Xcode on macOS and an Apple Developer account: `npx cap add ios`, then bui
 ## Публикация APK
 
 - APK раздаётся через GitHub Releases репозитория `scamlux/govbot`. Текущий релиз — тег
-  **`v2.0.0`**, файл `GovBot-2.0.apk`
-  (`https://github.com/scamlux/govbot/releases/download/v2.0.0/GovBot-2.0.apk`).
+  **`v2.0.1`**, файл `GovBot-2.0.1.apk`
+  (`https://github.com/scamlux/govbot/releases/download/v2.0.1/GovBot-2.0.1.apk`).
 - Метаданные релиза для сайта лежат в **`frontend/src/config/app.json`** (`version`,
   `versionCode`, `sizeMb`, `minAndroid`, `sha256`, `url`, `releasedAt`). Карточка
   «GovBot для Android» (`frontend/src/components/AppDownloadCard.jsx`) и ссылка в футере

@@ -9,8 +9,11 @@ import { isApiError } from "../api/errors";
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
-/** Public catalog data persisted for offline reading; chat and billing are never persisted. */
-export const PERSISTED_ROOTS = ["categories", "scenarios", "scenario", "config"] as const;
+/**
+ * Public catalog data persisted for offline reading; chat, billing and `/config/` are never
+ * persisted (a stale `guest_chat: true` would send guests to a 404 endpoint).
+ */
+export const PERSISTED_ROOTS = ["categories", "scenarios", "scenario"] as const;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,7 +37,7 @@ export const queryPersister = createAsyncStoragePersister({
 export const persistOptions = {
   persister: queryPersister,
   maxAge: 7 * DAY,
-  buster: "v1",
+  buster: "v2", // v2: drops the persisted config entry from 2.0.0 installs
   dehydrateOptions: {
     shouldDehydrateQuery: (query: Query): boolean =>
       query.state.status === "success" &&

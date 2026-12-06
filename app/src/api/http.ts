@@ -1,7 +1,10 @@
 import { API_BASE, DEFAULT_LANG } from "../config";
-import { ApiError, parseErrorResponse } from "./errors";
+import { parseErrorResponse } from "./errors";
 import { refreshAccessToken } from "./refresh";
 import { tokenStore } from "./tokens";
+import { REQUEST_TIMEOUT_MS, fetchWithTimeout, parseJsonBody } from "./transport";
+
+export { REQUEST_TIMEOUT_MS, fetchWithTimeout, parseJsonBody, withTimeout } from "./transport";
 
 let currentLang: string = DEFAULT_LANG;
 
@@ -20,6 +23,8 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Skip the Authorization header and the refresh-on-401 retry (login, register, public reads). */
   anonymous?: boolean;
+  /** Override the default per-request timeout; 0 disables it. */
+  timeoutMs?: number;
 }
 
 export function buildUrl(path: string, params?: Params): string {
@@ -42,17 +47,16 @@ export function buildHeaders(access: string | null, hasBody: boolean): Record<st
 }
 
 async function send(path: string, options: RequestOptions, access: string | null): Promise<Response> {
-  try {
-    return await fetch(buildUrl(path, options.params), {
+  return fetchWithTimeout(
+    buildUrl(path, options.params),
+    {
       method: options.method ?? "GET",
       headers: buildHeaders(access, options.body !== undefined),
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: options.signal,
-    });
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") throw error;
-    throw new ApiError(0, "network", "Network request failed");
-  }
+    },
+    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
+  );
 }
 
 /** Typed JSON request. On 401 with a token: refresh once (single-flight), then retry once. */
@@ -67,8 +71,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) throw await parseErrorResponse(response);
   if (response.status === 204 || response.status === 205) return undefined as T;
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  return parseJsonBody<T>(response.status, await response.text());
 }
 
 export const http = {
