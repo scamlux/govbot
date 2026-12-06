@@ -174,3 +174,44 @@ describe("groupConversations", () => {
     expect(groups[0].items.map((c) => c.id)).toEqual([1, 2]);
   });
 });
+
+describe("QA sweep — streaming state", () => {
+  /** A reply that streams one delta, then hangs until the request is aborted. */
+  function hangingStream() {
+    return (_id, _content, _lang, cb) =>
+      new Promise((_, reject) => {
+        cb.onDelta?.("Pasport ");
+        cb.signal?.addEventListener("abort", () =>
+          reject(Object.assign(new Error("aborted"), { name: "AbortError" }))
+        );
+      });
+  }
+
+  it("QA-11: 'New chat' during a reply clears the typing bubble", async () => {
+    mocks.streamMessage.mockImplementation(hangingStream());
+    renderChat();
+    ask("Pasport");
+    await waitFor(() => expect(document.querySelector(".cursor-blink")).toBeInTheDocument());
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Yangi suhbat" })[0]);
+
+    await waitFor(() => expect(document.querySelector(".cursor-blink")).toBeNull());
+  });
+
+  it("QA-12: a dropped stream keeps the partial text and shows the error", async () => {
+    mocks.streamMessage.mockImplementation((_id, _c, _l, cb) => {
+      cb.onDelta?.("Pasport uchun ");
+      return Promise.reject(
+        Object.assign(new Error("cut"), { code: "stream_interrupted", partial: "Pasport uchun" })
+      );
+    });
+    renderChat();
+    ask("Pasport");
+
+    // Wait for the final state: the kept partial (marked as stopped) plus the error notice.
+    await waitFor(() => expect(screen.getByText(/Javob to'xtatildi/)).toBeInTheDocument());
+    expect(screen.getByText(/Pasport uchun/)).toBeInTheDocument();
+    expect(document.querySelector(".msg-notice, [class*='notice']")).not.toBeNull();
+    expect(document.querySelector(".cursor-blink")).toBeNull();
+  });
+});

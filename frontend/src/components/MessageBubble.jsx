@@ -6,6 +6,7 @@ import AnswerActions from "./AnswerActions";
 import HelpContacts from "./HelpContacts";
 import Icon from "./Icon";
 import SourceChips from "./SourceChips";
+import { markdownComponents } from "./markdownLinks";
 
 // Canned replies that are not real answers — no "ungrounded" warning or actions for them.
 const NON_ANSWER_MODELS = new Set(["mock", "catalog", "fallback"]);
@@ -68,7 +69,7 @@ export default function MessageBubble({
                 {noticeKind === "error" ? t("r6.errorTitle") : t("r6.degradedTitle")}
               </strong>
               <div className="notice-text markdown">
-                <ReactMarkdown>{content || ""}</ReactMarkdown>
+                <ReactMarkdown components={markdownComponents}>{content || ""}</ReactMarkdown>
               </div>
               {hasSources && <SourceChips sources={sources} />}
               {typeof onRetry === "function" && (
@@ -97,7 +98,7 @@ export default function MessageBubble({
           <TypingDots label={t("common.loading")} />
         ) : (
           <div className="bubble-md markdown">
-            <ReactMarkdown>{content || ""}</ReactMarkdown>
+            <ReactMarkdown components={markdownComponents}>{content || ""}</ReactMarkdown>
             {pending && <span className="cursor-blink" aria-hidden="true">▋</span>}
           </div>
         )}

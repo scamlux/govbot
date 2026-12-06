@@ -95,21 +95,45 @@ export default function Chat({ guest = false, embedded = false }) {
   // Abort any in-flight stream when leaving the page.
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // QA-14 — Escape closes the conversations drawer, like any other overlay.
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setSidebarOpen(false);
+      document.querySelector(".chat-sidebar-toggle")?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sidebarOpen]);
+
+  // QA-11 — the in-flight reply belongs to the chat being left; its bubble must go with it,
+  // or the typing indicator stays forever on the new screen. Only one send runs at a time.
+  const clearStreaming = useCallback(() => {
+    setStreamingText(null);
+    setStreamingSources([]);
+  }, []);
+
   const startNewChat = useCallback(() => {
     abortRef.current?.abort();
+    clearStreaming();
     setActiveId(null);
     setMessages([]);
     setInput("");
     setRelatedQuestions([]);
     resetInputHeight();
     setSidebarOpen(false);
-  }, [resetInputHeight]);
+  }, [resetInputHeight, clearStreaming]);
 
-  const openConversation = useCallback((id) => {
-    setActiveId(id);
-    setRelatedQuestions([]);
-    setSidebarOpen(false);
-  }, []);
+  const openConversation = useCallback(
+    (id) => {
+      clearStreaming();
+      setActiveId(id);
+      setRelatedQuestions([]);
+      setSidebarOpen(false);
+    },
+    [clearStreaming]
+  );
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -212,6 +236,15 @@ export default function Chat({ guest = false, embedded = false }) {
               content: partial ? `${partial}\n\n_${t("chat.stopped")}_` : `_${t("chat.stopped")}_`,
             });
           } else {
+            // QA-12 — keep what arrived before the connection dropped, then the error with
+            // its Retry, instead of passing a cut-off reply off as a complete answer.
+            const kept = err?.partial || partial;
+            if (kept) {
+              commitAssistant({
+                id: `partial-${Date.now()}`,
+                content: `${kept}\n\n_${t("chat.stopped")}_`,
+              });
+            }
             commitAssistant({
               id: `err-${Date.now()}`,
               kind: "error",

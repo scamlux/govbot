@@ -25,14 +25,16 @@ export default function CommandPalette({ open, onClose }) {
   const inputRef = useRef(null);
   const openerRef = useRef(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
+  // QA-17 — results remember the query that produced them, so Enter during the debounce
+  // can never open the top hit of the *previous* query.
+  const [found, setFound] = useState({ q: "", rows: [] });
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     if (!open) return undefined;
     openerRef.current = document.activeElement;
     setQuery("");
-    setResults([]);
+    setFound({ q: "", rows: [] });
     setActive(0);
     requestAnimationFrame(() => inputRef.current?.focus());
     return () => openerRef.current?.focus?.();
@@ -41,8 +43,9 @@ export default function CommandPalette({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
     const q = query.trim();
+    setActive(0);
     if (!q) {
-      setResults([]);
+      setFound({ q: "", rows: [] });
       return undefined;
     }
     let alive = true;
@@ -52,10 +55,10 @@ export default function CommandPalette({ open, onClose }) {
         .then(({ data }) => {
           if (!alive) return;
           const rows = Array.isArray(data) ? data : data?.results || [];
-          setResults(rows.slice(0, 8));
+          setFound({ q, rows: rows.slice(0, 8) });
           setActive(0);
         })
-        .catch(() => alive && setResults([]));
+        .catch(() => alive && setFound({ q, rows: [] }));
     }, DEBOUNCE_MS);
     return () => {
       alive = false;
@@ -66,6 +69,7 @@ export default function CommandPalette({ open, onClose }) {
   if (!open) return null;
 
   const q = query.trim();
+  const results = found.q === q ? found.rows : [];
   // Last option is always "ask the AI" when there is a query.
   const options = [
     ...results.map((r) => ({ kind: "scenario", id: r.slug, label: r.title, hint: r.excerpt })),

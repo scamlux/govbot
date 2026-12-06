@@ -41,7 +41,9 @@ function SourceChip({ source }) {
       <span className={`source-chip-origin origin-${type}`}>{t(ORIGIN_KEYS[type])}</span>
     ) : null;
   const icon = <Icon name={TYPE_ICONS[type] || "book"} size={16} className="source-chip-icon" />;
-  const href = source.source_url || source.url;
+  // QA-19 — web-search sources are untrusted: only http(s) may become a link.
+  const rawHref = source.source_url || source.url || "";
+  const href = /^https?:\/\//i.test(rawHref) ? rawHref : "";
 
   let label;
   if (type === "scenario" && source.slug) {

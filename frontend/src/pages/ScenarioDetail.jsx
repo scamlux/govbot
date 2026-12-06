@@ -7,6 +7,7 @@ import { scenariosApi } from "../api/endpoints";
 import Spinner from "../components/Spinner";
 import Icon from "../components/Icon";
 import TopicActions from "../components/TopicActions";
+import { markdownComponents } from "../components/markdownLinks";
 
 const PROGRESS_KEY = (slug) => `govbot.checklist.${slug}`;
 
@@ -120,7 +121,9 @@ export default function ScenarioDetail() {
 
   useEffect(() => {
     if (scenario?.title) document.title = `${scenario.title} — GovBot`;
-  }, [scenario]);
+    // QA-20 — an unknown topic used to keep the English template title.
+    else if (!loading && error) document.title = `${t("scenarios.notFoundOne")} — GovBot`;
+  }, [scenario, loading, error, t]);
 
   if (loading) return <div className="page"><Spinner /></div>;
   if (error || !scenario) {
@@ -155,7 +158,7 @@ export default function ScenarioDetail() {
       </header>
 
       <div className="markdown detail-body">
-        <ReactMarkdown>{scenario.body}</ReactMarkdown>
+        <ReactMarkdown components={markdownComponents}>{scenario.body}</ReactMarkdown>
       </div>
 
       {checklist.length > 0 && <Checklist slug={scenario.slug} items={checklist} />}
