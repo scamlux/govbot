@@ -467,14 +467,19 @@ git-ignored.
 
 ---
 
-## 7a. Mobile app (Capacitor)
-- `mobile/` — Capacitor 8 shell, app id `uz.govbot.app`. The WebView loads the live site
-  (`server.url` = production), so web deploys reach the app without a store release;
-  `www/offline.html` shows when the site can't load. Native plugins (status bar, splash,
-  local notifications, share, haptics) are reached from web code via `window.Capacitor`,
-  feature-detected so the plain web stays unaffected.
-- Build: `cd mobile && npm run apk` (JDK 21 + Android SDK 36). Release signing reads
-  `~/.govbot/keystore.properties` — the keystore is never committed. Steps: `mobile/README.md`.
+## 7a. Mobile app (Expo, `app/`)
+- `app/` — the shipped Android app (2.0.x): React Native + Expo SDK 58, expo-router, TypeScript,
+  app id `uz.govbot.app`. It is a native client of the same API (`https://govbot-web.vercel.app/api`),
+  so **installed apps cannot be updated by a server deploy**: never change API response shapes,
+  field names, status codes or error formats without a compatibility path. Refresh token in
+  expo-secure-store, SSE via `expo/fetch` (must send `Accept: text/event-stream, */*;q=0.8`),
+  locales in `app/src/i18n` kept identical to `frontend/src/i18n` (parity test).
+- Build: `cd app && npx expo prebuild --platform android --clean --no-install`, then in
+  `app/android`: `./gradlew assembleRelease` (JDK 21 + Android SDK 36). Release signing reads
+  `~/.govbot/keystore.properties` (plugin `app/plugins/withReleaseSigning.js`); the keystore is
+  never committed. Bump `version`/`versionCode` in `app/app.json`, publish the APK as a GitHub
+  Release and update `frontend/src/config/app.json`.
+- `mobile/` is the earlier Capacitor WebView shell; it is no longer built or shipped.
 - iOS needs Xcode + an Apple Developer account (not set up yet).
 
 ## 8. Quality bar
