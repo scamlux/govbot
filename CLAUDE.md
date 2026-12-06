@@ -265,13 +265,18 @@ admin update and before a restore, so restores are undoable.
   are built — so grounding is demonstrable in local dev without a key. Embeddings are
   refreshed on scenario save via a `post_save` signal and can be backfilled with
   `python manage.py embed_scenarios`.
-- **System prompt** that:
+- **System prompt** (`chat/prompts.py`, v2 2026-12: one English instruction set for every
+  reply language, written for reasoning models such as `gpt-6-luna`) that:
   - defines GovBot as an assistant for Uzbekistan government / public-service information,
-  - instructs replying in the user's language (`uz`/`ru`/`en`),
-  - is concise, factual, and clearly states when information may be outdated or should be
-    verified with the official agency,
-  - never invents specific legal article numbers, fees, or deadlines it isn't sure about;
-    instead points to the responsible official body.
+    gives today's date (Tashkent) and names the reply language (`uz` Latin with ʻ, `ru`, `en`),
+  - asks for a structured, actionable answer: a direct answer first, then (as applicable)
+    who it applies to, documents, numbered steps with where they happen, fees/deadlines only
+    from the reference material, where to apply (my.gov.uz, 1242); usually 120–250 words,
+  - never invents specific legal article numbers, fees, deadlines, phones or URLs; says who
+    can confirm instead, and adds one short "verify here" line when details may be outdated.
+  - `python manage.py eval_answers [--effort low,medium] [--lang uz] [--limit N]` prints
+    answers to 12 fixed uz/ru/en questions (incl. fee/deadline traps) from the live pipeline,
+    nothing stored — run it in the Render Shell to judge prompt/model/effort changes.
 - Includes recent conversation history (last N=10 messages) for context.
 - Handles API errors gracefully → never a bare error: on any OpenAI failure (quota, auth,
   timeout) the reply falls back to the catalog (`catalog_only_reply`) with a localized
