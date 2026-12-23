@@ -1,4 +1,4 @@
-// Regression tests for the 2026-12-06 QA sweep (docs/research/qa-2026-12-06.md), web side.
+// Regression tests for the 2026-12-06 QA sweep (docs/archive/2026/research/qa-2026-12-06.md), web side.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";

@@ -1,7 +1,7 @@
 /**
- * Bridge to the Capacitor native shell (mobile/). The app loads this site in a WebView and
- * Capacitor injects `window.Capacitor`; we feature-detect it instead of bundling @capacitor/*.
- * On the plain web every helper degrades to a no-op / web fallback. Nothing here throws.
+ * Native-capability bridge. Originally written for the Capacitor shell (removed 2026-12);
+ * `window.Capacitor` is still feature-detected so the web fallbacks (Web Share API, clipboard,
+ * vibration) keep working. On the plain web every helper degrades gracefully. Nothing here throws.
  */
 
 const MAX_INT32 = 0x7fffffff;

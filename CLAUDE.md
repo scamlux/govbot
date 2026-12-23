@@ -55,46 +55,38 @@ the user writes in (or the language they selected). Default UI language: `uz`.
 - PostgreSQL 16
 
 ### Deployment
-- Docker + Docker Compose; Git / GitHub
-- Dockerfiles for backend and frontend + root `docker-compose.yml`
-  (services: `db`, `backend`, `frontend`)
-- Frontend production build served via nginx
+- Frontend: Vercel project `govbot-web` (Git integration, `main` → production; `/api/*` is proxied
+  to Render, see `frontend/vercel.json` and DEPLOY.md).
+- Backend: Render web service `govbot-backend` (`render.yaml`, Dockerfile, `entrypoint.sh`:
+  migrate + seed + legal-corpus import); database — Supabase Postgres (pgvector optional).
+- Android app: GitHub Releases (`app/README.md`). CI: `.github/workflows/ci.yml` runs backend
+  pytest, frontend vitest + build, app typecheck + jest.
+- Local / self-hosted alternative: Docker Compose (`docker-compose.yml`: `db`, `backend`, `frontend`).
 
 ---
 
 ## 3. Repository structure
 
 ```
-umar/                              # repo root (the GovBot project)
-├── CLAUDE.md
-├── README.md
-├── .gitignore
-├── .env.example
-├── docker-compose.yml
-├── backend/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── manage.py
-│   ├── .env.example
-│   ├── pytest.ini / conftest.py
-│   ├── config/                    # Django project: settings, urls, wsgi/asgi
-│   ├── accounts/                  # email+password auth + JWT, custom User
-│   ├── chat/                      # conversations, messages, OpenAI service
-│   └── scenarios/                 # Scenario Catalog: categories + multilingual entries
-└── frontend/
-    ├── Dockerfile
-    ├── nginx.conf
-    ├── package.json
-    ├── vite.config.js
-    ├── index.html
-    ├── .env.example
-    └── src/
-        ├── api/                   # axios client + endpoint helpers
-        ├── auth/                  # login/register forms, auth context, protected routes
-        ├── components/            # ChatWindow, MessageBubble, LanguageSwitcher, etc.
-        ├── pages/                 # Landing, Chat, ScenarioCatalog, ScenarioDetail, Login
-        ├── i18n/                  # locales: uz.json, ru.json, en.json + config
-        └── styles/
+govbot/
+├── CLAUDE.md · README.md · DEPLOY.md     # spec, overview, deploy runbook
+├── Makefile · docker-compose.yml · render.yaml
+├── .github/workflows/ci.yml             # tests only (deploys = Vercel/Render integrations)
+├── backend/                             # Django 5 + DRF
+│   ├── config/                          # settings, urls, wsgi/asgi
+│   ├── accounts/  chat/  scenarios/     # auth+JWT · conversations+OpenAI · catalog
+│   ├── knowledge/  billing/             # RAG knowledge base (legal corpus) · plans
+│   ├── tests/  conftest.py  pytest.ini
+│   ├── entrypoint.sh  Dockerfile  requirements.txt
+│   └── railway.json                     # alternative host (DEPLOY.md §1b)
+├── frontend/                            # React 18 + Vite (Vercel)
+│   └── src/ api · auth · chat · components · config · hooks · i18n · native · pages · styles · theme · utils
+├── app/                                 # Expo / React Native Android client 2.x (see app/README.md)
+│   ├── app/ (expo-router) · src/ · __tests__/ · plugins/ · assets/
+└── docs/
+    ├── adr/                             # decisions
+    ├── research/                        # live research (llm-options-2026-12)
+    └── archive/2026/                    # executed plans, audits, reviews, screenshots
 ```
 
 ---
@@ -208,7 +200,7 @@ admin update and before a restore, so restores are undoable.
   merged (A8): embedding cosine in vector mode, stemmed-term Jaccard otherwise; each gap
   carries `variants`.
 
-**Upgrades 2026-10** (full checklist: `docs/research/upgrade-plan.md`)
+**Upgrades 2026-10** (full checklist: `docs/archive/2026/research/upgrade-plan.md`)
 - `POST /api/auth/logout/` `{refresh}` — revokes the refresh token (F2; SimpleJWT
   `token_blacklist`, `BLACKLIST_AFTER_ROTATION=True`). Always 205.
 - **Cookie auth (F1):** with the opt-in request header `X-Auth-Cookie: 1`, login/register/
@@ -375,7 +367,7 @@ admin update and before a restore, so restores are undoable.
 - **Voice input (D2):** Web Speech API mic button in the chat box; hidden when unsupported.
 - **Export (D3):** download the active conversation as Markdown (incl. sources), client-side.
 
-### 5.5 Upgrades 2026-10 (see `docs/research/upgrade-plan.md`)
+### 5.5 Upgrades 2026-10 (see `docs/archive/2026/research/upgrade-plan.md`)
 - **Trust layer:** disclaimer under the chat input + one-time 3-step onboarding
   (`components/AiNotice.jsx`); source chips show their origin (catalog / knowledge base /
   web); an "ungrounded" note on unsupported answers; official hotlines 112 / 1173 / 1242
@@ -383,7 +375,7 @@ admin update and before a restore, so restores are undoable.
 - **Scenario detail:** breadcrumbs, official source link, "verified on" badge
   (`verified_at`), documents checklist with local progress (C1/C2), `.ics` reminder on a
   user-chosen date (C4), sticky "Ask the AI".
-- **Design system (2026-12 redesign, `docs/research/ux-audit-2026-12.md`):** `styles/design.css` is
+- **Design system (2026-12 redesign, PR #19 `docs/ux-audit-2026-12`):** `styles/design.css` is
   imported last and carries the tokens (`--ds-*`: #F5F6F8 page, white cards with a 1px #E3E6EA border and
   20px radius, no shadows, accent #0A6E78, 17px/1.6 body, tight large headings, 180ms motion) plus the
   `.ds-btn/.ds-card/.ds-chip/.ds-input/.ds-menu` primitives. Shared controls: `ActionMenu` («⋯», ARIA menu),
@@ -486,7 +478,8 @@ git-ignored.
   `~/.govbot/keystore.properties` (plugin `app/plugins/withReleaseSigning.js`); the keystore is
   never committed. Bump `version`/`versionCode` in `app/app.json`, publish the APK as a GitHub
   Release and update `frontend/src/config/app.json`.
-- `mobile/` is the earlier Capacitor WebView shell; it is no longer built or shipped.
+- The earlier Capacitor WebView shell (`mobile/`, APK 1.x) was removed in 2026-12; the Expo app keeps
+  the same app id, so it upgrades 1.x installs in place.
 - iOS needs Xcode + an Apple Developer account (not set up yet).
 
 ## 8. Quality bar

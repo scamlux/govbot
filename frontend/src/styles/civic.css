@@ -5,7 +5,7 @@
    Every shared token is re-pointed here, so catalog, scenario, chat, auth, profile,
    admin, privacy, 404 and embed inherit the new look. Landing / about / guide
    blocks live in civic-pages.css.
-   Contrast (WCAG formula, docs/research/design-review-2026-10-29.md, Round 9):
+   Contrast (WCAG formula, docs/archive/2026/research/design-review-2026-10-29.md, Round 9):
    ink #1D1D1F / muted #636366 on #F5F6F8 and #FFF; white on every accent >= 4.5:1;
    accent text on #F5F6F8 >= 4.5:1; form borders #86868B >= 3:1.
    ========================================================================== */

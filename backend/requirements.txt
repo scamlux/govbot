@@ -13,7 +13,6 @@ httpx==0.28.1
 trafilatura==2.0.0
 pypdf==5.1.0
 python-docx==1.1.2
-pgvector==0.3.6
 
 # --- dev / test ---
 pytest==8.3.4

@@ -1,4 +1,4 @@
-"""Regression tests for the 2026-12-06 QA sweep (docs/research/qa-2026-12-06.md)."""
+"""Regression tests for the 2026-12-06 QA sweep (docs/archive/2026/research/qa-2026-12-06.md)."""
 
 import pytest
 from django.core.cache import cache
