@@ -172,14 +172,16 @@ list/filter.
 ## Project layout
 
 ```
-umar/
+govbot/
 ├── CLAUDE.md            # full spec — source of truth
-├── docker-compose.yml
-├── backend/             # Django + DRF
-└── frontend/            # React + Vite
+├── DEPLOY.md            # Vercel + Render runbook
+├── Makefile             # local dev: `make` starts backend :8000 + frontend :5173
+├── backend/             # Django 5 + DRF (+ knowledge base / RAG)
+├── frontend/            # React 18 + Vite (govbot-web.vercel.app)
+├── app/                 # Expo / React Native Android app 2.x (app/README.md)
+└── docs/                # adr/, research/, archive/2026/
 ```
 
 ## License
 
 Graduation project — for educational use.
-# muhammadumar

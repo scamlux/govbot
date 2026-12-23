@@ -44,3 +44,14 @@ Thumbs.db
 
 # local virtualenv symlink in worktrees
 backend/.venv
+
+# ---- Agent tooling (worktrees, caches) ----
+.claude/
+.serena/
+.playwright-mcp/
+
+# ---- Local-only lockfiles / signing ----
+pnpm-lock.yaml
+*.jks
+*.keystore
+keystore.properties

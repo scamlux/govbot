@@ -3,7 +3,7 @@
    Utility bar + flag-colour hairline, deep-navy hero/capsule/footer, calm geometric grid
    (no starfield), 24px sheets, 12px cards, 10px rectangular buttons, "official sources".
    Low-vision mode: html[data-a11y="high"] (bottom of this file).
-   Every text/background pair is AA (docs/research/design-review-2026-10-29.md, Round 4).
+   Every text/background pair is AA (docs/archive/2026/research/design-review-2026-10-29.md, Round 4).
    =========================================================================== */
 :root {
   --st-navy-deep: #0b1e3f;      /* utility bar, capsule, hero top, footer, primary button */

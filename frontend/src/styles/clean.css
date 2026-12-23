@@ -3,7 +3,7 @@
    White page, #f6f8fb only where grouping helps, navy #0b1e3f only as an accent
    (primary buttons, links, active nav), near-black #111827 text, 1px #e5e7eb borders,
    12px radius, no shadows, no dark sections, no ornament. 8px spacing scale.
-   Every control is >= 44x44 CSS px. Contrast: docs/research/design-review-2026-10-29.md, Round 7.
+   Every control is >= 44x44 CSS px. Contrast: docs/archive/2026/research/design-review-2026-10-29.md, Round 7.
    =========================================================================== */
 
 /* ---- 1. Tokens ---- */

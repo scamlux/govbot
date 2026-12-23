@@ -5,7 +5,7 @@
    controls >= 44px, status = icon + label, yellow keyboard focus (#ffbf47) with a
    dark inner ring, 12px cards with a hairline border + soft shadow (hover changes
    the border colour only), girih ornament in the hero at <= 6% opacity.
-   Contrast checked by formula (docs/research/design-review-2026-10-29.md, Round 6).
+   Contrast checked by formula (docs/archive/2026/research/design-review-2026-10-29.md, Round 6).
    =========================================================================== */
 :root {      /* 1200px content + 2 x 24px gutter */
   --focus-yellow: #ffbf47;                /* chat reading column */

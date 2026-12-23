@@ -193,7 +193,7 @@ REST_FRAMEWORK = {
 
 # Number of trusted reverse proxies in front of Django, used by DRF to pick the client IP out
 # of X-Forwarded-For for throttling. Unset (default) keeps DRF's historical behaviour. Set it
-# only after measuring the real hop count behind Vercel + Render (see docs/research).
+# only after measuring the real hop count behind Vercel + Render (see docs/archive/2026/research).
 NUM_PROXIES = env.int("NUM_PROXIES", default=None)
 if NUM_PROXIES is not None:
     REST_FRAMEWORK["NUM_PROXIES"] = NUM_PROXIES
